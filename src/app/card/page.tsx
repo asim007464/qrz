@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { avatarForCallsign, EMPTY_PROFILE } from "@/lib/profileDefaults";
+import { getSiteUrl } from "@/lib/siteUrl";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import type { SocialLinks, UserProfile } from "@/types";
@@ -203,7 +204,7 @@ export default function DigitalCardPage() {
 
   const shareCard = async () => {
     if (!user.callsign) return;
-    const url = `${window.location.origin}/profile/${user.callsign}`;
+    const url = `${getSiteUrl()}/profile/${user.callsign}`;
     if (navigator.share) {
       await navigator.share({ title: `${user.callsign} on QRZ`, url });
     } else {

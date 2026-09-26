@@ -17,6 +17,7 @@ import {
   Shield,
   Rss,
   MessageSquare,
+  KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BrandMark from "@/components/BrandMark";
@@ -171,6 +172,7 @@ export function DesktopSidebar() {
     { href: "/analytics", icon: BarChart3, label: "Analytics" },
     { href: "/download", icon: Download, label: "Download App" },
     { href: "/profile/edit", icon: UserPen, label: "Edit Profile" },
+    { href: "/developer", icon: KeyRound, label: "API" },
     ...(isLoggedIn && canAccessAdmin
       ? [{ href: "/admin", icon: Shield, label: "Admin Panel" } as const]
       : []),

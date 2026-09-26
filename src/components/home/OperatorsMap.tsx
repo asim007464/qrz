@@ -57,10 +57,11 @@ export function OperatorsMap({ operators, className }: OperatorsMapProps) {
         style={{ minHeight: "220px", background: "#c8dff0" }}
       >
         <ZoomControl position="bottomright" />
-        {/* Light land / blue water, no street labels — like locator charts */}
+        {/* Light land, no street labels. CARTO raster tiles now watermark without a key. */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png"
+          attribution='Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ'
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+          maxNativeZoom={16}
         />
         <MaidenheadGridLayer />
         {operators.map((op) => {

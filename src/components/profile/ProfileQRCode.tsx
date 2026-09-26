@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Copy, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 type ProfileQRCodeProps = {
   callsign: string;
@@ -10,19 +11,7 @@ type ProfileQRCodeProps = {
 };
 
 function profileUrl(callsign: string): string {
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
-  const origin =
-    typeof window !== "undefined"
-      ? window.location.origin
-      : site || "https://qrz.info";
-  // Prefer configured public site URL so phones can open the link (not localhost).
-  const base =
-    site && !site.includes("localhost")
-      ? site
-      : origin.includes("localhost") && site
-        ? site
-        : origin;
-  return `${base}/profile/${encodeURIComponent(callsign)}`;
+  return `${getSiteUrl()}/profile/${encodeURIComponent(callsign)}`;
 }
 
 function fallbackQrSrc(href: string, pixels: number): string {

@@ -1,9 +1,13 @@
+export const PUBLIC_SITE_URL = "https://www.qrz.info";
+
 export function getSiteUrl(): string {
-  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (fromEnv) return fromEnv.replace(/\/$/, "");
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
+  if (fromEnv && !/localhost|127\.0\.0\.1/i.test(fromEnv)) return fromEnv;
   const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  if (vercelProd) return `https://${vercelProd.replace(/^https?:\/\//, "")}`;
-  return "http://localhost:3000";
+  if (vercelProd && !/localhost|127\.0\.0\.1/i.test(vercelProd)) {
+    return `https://${vercelProd.replace(/^https?:\/\//, "")}`;
+  }
+  return PUBLIC_SITE_URL;
 }
 
 export function getAuthCallbackUrl(): string {
