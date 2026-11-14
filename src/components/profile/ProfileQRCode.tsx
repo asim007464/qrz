@@ -35,7 +35,7 @@ export function ProfileQRCode({ callsign, size = 96 }: ProfileQRCodeProps) {
           width: 512,
           errorCorrectionLevel: "M",
           color: {
-            dark: "#2e1a47",
+            dark: "#050a1a",
             light: "#ffffff",
           },
         });

@@ -27,7 +27,7 @@ function centerOf(box: { south: number; west: number; north: number; east: numbe
   };
 }
 
-export function MaidenheadGridLayer() {
+export function MaidenheadGridLayer({ showLabels = true }: { showLabels?: boolean } = {}) {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
   const [bounds, setBounds] = useState(() => map.getBounds());
@@ -65,10 +65,10 @@ export function MaidenheadGridLayer() {
   return (
     <Pane name="maidenhead-grid" style={{ zIndex: 350 }}>
       {fields.map((f) => (
-        <FieldCell key={f.code} field={f} showLabel={zoom < 7} />
+        <FieldCell key={f.code} field={f} showLabel={showLabels && zoom < 7} />
       ))}
       {squares.map((sq) => (
-        <SquareCell key={sq.code} square={sq} showLabel={zoom >= 5 && zoom < 10} />
+        <SquareCell key={sq.code} square={sq} showLabel={showLabels && zoom >= 5 && zoom < 10} />
       ))}
     </Pane>
   );
@@ -84,10 +84,10 @@ function FieldCell({ field, showLabel }: { field: MaidenheadField; showLabel: bo
           [field.north, field.east],
         ]}
         pathOptions={{
-          color: "#111827",
-          weight: 2.5,
+          color: "#25c0e6",
+          weight: 1,
           fill: false,
-          opacity: 0.85,
+          opacity: 0.22,
           interactive: false,
         }}
       />
@@ -120,10 +120,10 @@ function SquareCell({
           [square.north, square.east],
         ]}
         pathOptions={{
-          color: "#1f2937",
-          weight: 0.8,
+          color: "#4f8ff7",
+          weight: 0.5,
           fill: false,
-          opacity: 0.55,
+          opacity: 0.18,
           interactive: false,
         }}
       />

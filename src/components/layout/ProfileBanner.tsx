@@ -28,7 +28,7 @@ export function ProfileBanner({
 }: ProfileBannerProps) {
   const bgStyle = user.backgroundImage
     ? {
-        backgroundImage: `linear-gradient(rgba(46,26,71,0.85), rgba(46,26,71,0.75)), url(${user.backgroundImage})`,
+        backgroundImage: `linear-gradient(rgba(5,10,26,0.82), rgba(11,21,42,0.9)), url(${user.backgroundImage})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }
@@ -42,8 +42,9 @@ export function ProfileBanner({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl text-white",
-        !user.backgroundImage && "gradient-purple",
+        "relative overflow-hidden rounded-[24px] text-white border border-slate-ui/70 shadow-[0_30px_80px_-30px_rgba(10,88,234,0.5)]",
+        !user.backgroundImage &&
+          "bg-[radial-gradient(600px_300px_at_100%_0%,rgba(10,88,234,0.35),transparent_60%),linear-gradient(160deg,#17233c_0%,#0b152a_60%,#050a1a_100%)]",
         compact ? "p-4" : "p-5 md:p-6",
         (showHrdlogReadOnly || showHrdlogEditable) && "min-h-[640px] md:min-h-[720px]",
         className
@@ -59,12 +60,12 @@ export function ProfileBanner({
               width={compact ? 56 : 72}
               height={compact ? 56 : 72}
               className={cn(
-                "rounded-full border-4 border-white/30 object-cover",
+                "rounded-full ring-2 ring-primary/60 object-cover",
                 compact ? "w-14 h-14" : "w-16 h-16 md:w-[72px] md:h-[72px]"
               )}
             />
             {user.onAir && (
-              <span className="absolute -bottom-1 -right-1 flex items-center gap-0.5 rounded-full bg-green-500 px-1.5 py-0.5 text-[10px] font-bold">
+              <span className="absolute -bottom-1 -right-1 flex items-center gap-0.5 rounded-full bg-cyan text-midnight px-1.5 py-0.5 text-[10px] font-bold">
                 <Radio className="w-2.5 h-2.5" />
                 ON AIR
               </span>
@@ -73,7 +74,7 @@ export function ProfileBanner({
           <div className="min-w-0 flex-1">
             <h2
               className={cn(
-                "font-bold tracking-wide truncate",
+                "font-display font-semibold tracking-tight truncate",
                 compact ? "text-lg sm:text-xl" : "text-xl sm:text-2xl md:text-3xl"
               )}
             >
@@ -97,29 +98,29 @@ export function ProfileBanner({
       {!compact && (
         <div className="mt-4">
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white/10 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-white/70">Band</p>
-              <p className="text-sm font-bold">{user.activeBand || "20m"}</p>
+            <div className="rounded-2xl border border-slate-ui/60 bg-midnight/50 p-3 text-center">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-text">Band</p>
+              <p className="font-display text-sm font-semibold mt-0.5">{user.activeBand || "20m"}</p>
             </div>
-            <div className="bg-white/10 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-white/70">Frequency</p>
-              <p className="text-sm font-bold">{user.activeFrequency || "14.240 MHz"}</p>
+            <div className="rounded-2xl border border-slate-ui/60 bg-midnight/50 p-3 text-center">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-text">Frequency</p>
+              <p className="font-display text-sm font-semibold mt-0.5">{user.activeFrequency || "14.240 MHz"}</p>
             </div>
-            <div className="bg-white/10 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-white/70">Mode</p>
-              <p className="text-sm font-bold">{user.activeMode || "USB"}</p>
+            <div className="rounded-2xl border border-slate-ui/60 bg-midnight/50 p-3 text-center">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-text">Mode</p>
+              <p className="font-display text-sm font-semibold mt-0.5">{user.activeMode || "USB"}</p>
             </div>
-            <div className="bg-white/10 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-white/70">CQ Zone</p>
-              <p className="text-sm font-bold">{user.cqZone || "CQ Zone 22"}</p>
+            <div className="rounded-2xl border border-slate-ui/60 bg-midnight/50 p-3 text-center">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-text">CQ Zone</p>
+              <p className="font-display text-sm font-semibold mt-0.5">{user.cqZone || "CQ Zone 22"}</p>
             </div>
-            <div className="bg-white/10 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-white/70">ITU Zone</p>
-              <p className="text-sm font-bold">{user.ituZone}</p>
+            <div className="rounded-2xl border border-slate-ui/60 bg-midnight/50 p-3 text-center">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-text">ITU Zone</p>
+              <p className="font-display text-sm font-semibold mt-0.5">{user.ituZone}</p>
             </div>
-            <div className="bg-white/10 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-white/70">Grid</p>
-              <p className="text-sm font-bold">{user.grid || "—"}</p>
+            <div className="rounded-2xl border border-slate-ui/60 bg-midnight/50 p-3 text-center">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-text">Grid</p>
+              <p className="font-display text-sm font-semibold mt-0.5">{user.grid || "—"}</p>
             </div>
           </div>
 

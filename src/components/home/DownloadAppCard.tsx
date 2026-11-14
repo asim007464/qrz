@@ -53,7 +53,7 @@ export function DownloadAppCard({ className }: DownloadAppCardProps) {
                   className="object-cover"
                   sizes="160px"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#2e1a47]/70 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050a1a]/80 via-transparent to-transparent" />
               </div>
 
               <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center gap-2">

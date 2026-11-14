@@ -10,13 +10,13 @@ export function Badge({ children, variant = "default", className }: BadgeProps) 
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium border",
         {
-          "bg-gray-100 text-gray-700": variant === "default",
-          "bg-green-100 text-green-700": variant === "success",
-          "bg-yellow-100 text-yellow-700": variant === "warning",
-          "bg-red-100 text-red-700": variant === "danger",
-          "bg-ham-accent text-white": variant === "new",
+          "bg-dark-blue text-muted-text border-slate-ui/70": variant === "default",
+          "bg-cyan/10 text-cyan border-cyan/30": variant === "success",
+          "bg-yellow-500/10 text-yellow-300 border-yellow-500/30": variant === "warning",
+          "bg-red-500/10 text-red-300 border-red-500/30": variant === "danger",
+          "bg-primary text-white border-primary": variant === "new",
         },
         className
       )}

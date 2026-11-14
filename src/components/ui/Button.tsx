@@ -15,16 +15,16 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center rounded-xl font-medium transition-all focus:outline-none focus:ring-2 focus:ring-ham-accent/50 disabled:opacity-50",
+        "inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-50 disabled:cursor-not-allowed",
         {
-          "bg-ham-purple text-white hover:bg-ham-purple-light": variant === "primary",
-          "bg-ham-accent text-white hover:bg-violet-600": variant === "secondary",
-          "border-2 border-ham-purple text-ham-purple hover:bg-ham-purple/5": variant === "outline",
-          "text-gray-600 hover:bg-gray-100": variant === "ghost",
-          "bg-red-500 text-white hover:bg-red-600": variant === "danger",
-          "px-3 py-1.5 text-sm": size === "sm",
-          "px-5 py-2.5 text-sm": size === "md",
-          "px-6 py-3 text-base w-full": size === "lg",
+          "bg-primary text-white shadow-lg shadow-primary/30 hover:brightness-110": variant === "primary",
+          "bg-dark-blue text-light-text border border-slate-ui hover:border-primary/60": variant === "secondary",
+          "border border-slate-ui text-light-text bg-navy/60 hover:border-primary/70": variant === "outline",
+          "text-gray-600 hover:text-white hover:bg-white/5": variant === "ghost",
+          "bg-red-500/90 text-white hover:bg-red-500": variant === "danger",
+          "h-8 px-3.5 text-xs": size === "sm",
+          "h-10 px-5 text-sm": size === "md",
+          "h-12 px-6 text-base w-full": size === "lg",
         },
         className
       )}

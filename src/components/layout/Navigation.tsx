@@ -1,36 +1,36 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  Home,
+  Bell,
+  ChevronDown,
   CreditCard,
-  Plus,
-  Wallet,
-  Settings,
-  Search,
-  Users,
-  BarChart3,
-  UserPen,
-  Radio,
-  Download,
-  Shield,
-  Rss,
-  MessageSquare,
+  Home,
   KeyRound,
+  LogIn,
+  LogOut,
+  Map as MapIcon,
+  Menu as MenuIcon,
+  MessageSquare,
+  Plus,
+  Radio,
+  Search,
+  Settings,
+  Shield,
+  UserPen,
+  Users,
+  Wallet,
+  BarChart3,
+  Download,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import BrandMark from "@/components/BrandMark";
 import { useAuth } from "@/hooks/useAuth";
-import { useSiteCopy } from "@/hooks/useSiteCopy";
-
-const navItems = [
-  { href: "/", label: "QRZ", isBrand: true },
-  { href: "/card", icon: CreditCard, label: "Card" },
-  { href: "/add", icon: Plus, label: "Add", isCenter: true },
-  { href: "/qsl", icon: Wallet, label: "QSL" },
-  { href: "/menu", icon: Settings, label: "Menu" },
-];
+import { supabase } from "@/lib/supabase";
+import { avatarForCallsign } from "@/lib/profileDefaults";
 
 const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/auth"];
 
@@ -38,115 +38,354 @@ function isAuthPath(pathname: string) {
   return AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-export function MobileTopBar() {
-  const pathname = usePathname();
+function hideChrome(pathname: string) {
+  return isAuthPath(pathname) || pathname.startsWith("/admin") || pathname === "/contact";
+}
 
-  if (isAuthPath(pathname) || pathname.startsWith("/admin") || pathname === "/contact") {
-    return null;
+const primaryLinks = [
+  { href: "/feed", label: "Feed" },
+  { href: "/gram", label: "CQ Gram" },
+  { href: "/search", label: "Operators" },
+  { href: "/qsl", label: "QSL" },
+  { href: "/repeaters", label: "Repeaters" },
+  { href: "/map", label: "Map" },
+];
+
+/** White pill logo, cropped from the square brand PNG. */
+export function NavLogo({ className }: { className?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label="QRZ"
+      className={cn(
+        "inline-block h-9 w-[88px] shrink-0",
+        className
+      )}
+      style={{
+        backgroundImage: "url(/qrz-logo.png)",
+        backgroundSize: "120px 120px",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    />
+  );
+}
+
+function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Toggle the signed-in operator's on-air status. */
+function useGoLive() {
+  const { profile, refreshProfile } = useAuth();
+  const [onAir, setOnAir] = useState<boolean>(Boolean(profile?.on_air));
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setOnAir(Boolean(profile?.on_air));
+  }, [profile?.on_air]);
+
+  const toggle = async () => {
+    if (busy) return;
+    setBusy(true);
+    const next = !onAir;
+    setOnAir(next);
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ on_air: next }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      await refreshProfile();
+    } catch {
+      setOnAir(!next);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return { onAir, toggle, busy };
+}
+
+function GoLiveButton({ compact = false }: { compact?: boolean }) {
+  const { isLoggedIn } = useAuth();
+  const { onAir, toggle, busy } = useGoLive();
+
+  if (!isLoggedIn) {
+    return (
+      <Link href="/register" className={cn("qrz-btn qrz-btn--primary", compact ? "qrz-btn--sm" : "qrz-btn--sm px-4")}>
+        <Radio className="w-4 h-4" />
+        Go Live
+      </Link>
+    );
   }
 
   return (
-    <header className="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 safe-area-pt">
-      <div className="flex items-center justify-between gap-3 px-3 sm:px-4 h-14">
-        <Link href="/" className="min-w-0 flex items-center gap-2">
-          <BrandMark link={false} size="nav" className="h-8 w-auto max-w-[130px]" />
-        </Link>
-        <div className="flex items-center gap-1 shrink-0">
-          <Link
-            href="/repeaters"
-            className="p-2.5 rounded-xl hover:bg-gray-100 transition-colors"
-            aria-label="Repeaters"
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={busy}
+      className={cn(
+        "qrz-btn qrz-btn--sm",
+        onAir ? "qrz-btn--ghost !border-cyan/60 text-cyan" : "qrz-btn--primary",
+        !compact && "px-4"
+      )}
+      aria-pressed={onAir}
+    >
+      {onAir ? <span className="qrz-live-dot" /> : <Radio className="w-4 h-4" />}
+      {onAir ? "On air" : "Go Live"}
+    </button>
+  );
+}
+
+function UserMenu() {
+  const router = useRouter();
+  const { profile, isLoggedIn, canAccessAdmin } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+
+  if (!isLoggedIn || !profile) {
+    return (
+      <Link
+        href="/login"
+        className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-white px-3 h-9 rounded-full hover:bg-white/5"
+      >
+        <LogIn className="w-4 h-4" />
+        Sign in
+      </Link>
+    );
+  }
+
+  const items = [
+    { href: "/card", icon: CreditCard, label: "My digital card" },
+    { href: "/profile/edit", icon: UserPen, label: "Edit profile" },
+    { href: "/network", icon: Users, label: "My network" },
+    { href: "/analytics", icon: BarChart3, label: "Analytics" },
+    { href: "/download", icon: Download, label: "Download app" },
+    { href: "/developer", icon: KeyRound, label: "Developer API" },
+    ...(canAccessAdmin ? [{ href: "/admin", icon: Shield, label: "Admin panel" }] : []),
+    { href: "/settings", icon: Settings, label: "Settings" },
+  ];
+
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setOpen(false);
+    router.push("/login");
+    router.refresh();
+  };
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-1.5 rounded-full pl-0.5 pr-2 h-9 border border-slate-ui/70 hover:border-primary/60 transition-colors"
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
+        <Image
+          src={avatarForCallsign(profile.callsign, profile.avatar_url)}
+          alt={profile.callsign}
+          width={32}
+          height={32}
+          className="w-8 h-8 rounded-full object-cover"
+        />
+        <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 mt-2 w-60 qrz-card p-1.5 shadow-2xl shadow-black/50 z-50"
+        >
+          <div className="px-3 py-2.5 border-b border-gray-200 mb-1">
+            <p className="font-display font-semibold text-sm text-gray-900">{profile.callsign}</p>
+            <p className="text-xs text-gray-500 truncate">{profile.email}</p>
+          </div>
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100 hover:text-white"
+            >
+              <item.icon className="w-4 h-4 text-gray-500" />
+              {item.label}
+            </Link>
+          ))}
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 mt-1 border-t border-gray-200"
           >
-            <Radio className="w-5 h-5 text-gray-600" />
-          </Link>
+            <LogOut className="w-4 h-4" />
+            Log out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function TopNav() {
+  const pathname = usePathname();
+  const { isLoggedIn } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  if (hideChrome(pathname)) return null;
+
+  return (
+    <header className="sticky top-0 z-40 safe-area-pt border-b border-slate-ui/40 bg-midnight/80 backdrop-blur-xl">
+      <div className="max-w-6xl mx-auto flex items-center gap-4 px-4 sm:px-6 h-16">
+        <Link href="/" className="shrink-0 flex items-center" aria-label="QRZ home">
+          <NavLogo />
+        </Link>
+
+        <nav className="hidden lg:flex items-center gap-1 ml-4">
+          {primaryLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={cn(
+                "px-3 h-9 inline-flex items-center rounded-full text-sm font-medium transition-colors",
+                isActive(pathname, l.href)
+                  ? "text-white bg-white/[0.06]"
+                  : "text-muted-text hover:text-white"
+              )}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <Link
             href="/search"
-            className="p-2.5 rounded-xl hover:bg-gray-100 transition-colors"
-            aria-label="Search users"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full text-gray-600 hover:text-white hover:bg-white/5"
+            aria-label="Search operators"
           >
-            <Search className="w-5 h-5 text-gray-600" />
+            <Search className="w-[18px] h-[18px]" />
           </Link>
+          <Link
+            href={isLoggedIn ? "/messages" : "/login?next=/messages"}
+            className="relative w-9 h-9 inline-flex items-center justify-center rounded-full text-gray-600 hover:text-white hover:bg-white/5"
+            aria-label="Messages and notifications"
+          >
+            <Bell className="w-[18px] h-[18px]" />
+            {isLoggedIn && (
+              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-primary ring-2 ring-midnight" />
+            )}
+          </Link>
+          <div className="hidden sm:block">
+            <GoLiveButton />
+          </div>
+          <UserMenu />
+          <button
+            type="button"
+            className="lg:hidden w-9 h-9 inline-flex items-center justify-center rounded-full text-gray-700 hover:bg-white/5"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <div className="lg:hidden border-t border-slate-ui/40 bg-midnight/95 backdrop-blur-xl">
+          <nav className="max-w-6xl mx-auto px-4 py-3 grid grid-cols-2 gap-1.5">
+            {primaryLinks.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={cn(
+                  "px-3 py-2.5 rounded-xl text-sm font-medium",
+                  isActive(pathname, l.href)
+                    ? "bg-primary/15 text-white"
+                    : "text-gray-700 hover:bg-white/5"
+                )}
+              >
+                {l.label}
+              </Link>
+            ))}
+            <div className="col-span-2 pt-2 sm:hidden">
+              <GoLiveButton compact />
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
 
+const bottomItems = [
+  { href: "/", icon: Home, label: "Home" },
+  { href: "/feed", icon: MessageSquare, label: "Feed" },
+  { href: "/add", icon: Plus, label: "Add", isCenter: true },
+  { href: "/map", icon: MapIcon, label: "Map" },
+  { href: "/qsl", icon: Wallet, label: "QSL" },
+];
+
 export function BottomNav() {
   const pathname = usePathname();
-
-  if (isAuthPath(pathname) || pathname.startsWith("/admin") || pathname === "/contact") {
-    return null;
-  }
+  if (hideChrome(pathname)) return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 md:hidden safe-area-pb">
-      <div className="flex items-center justify-around px-1 sm:px-2 py-1.5">
-        {navItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href === "/" && (pathname === "/" || pathname.startsWith("/feed"))) ||
-            (item.href === "/feed" && (pathname === "/" || pathname.startsWith("/feed"))) ||
-            (item.href === "/add" &&
-              (pathname.startsWith("/add") ||
-                pathname.startsWith("/qsl/send") ||
-                pathname.startsWith("/repeaters"))) ||
-            (item.href !== "/" &&
-              item.href !== "/add" &&
-              item.href !== "/feed" &&
-              pathname.startsWith(item.href));
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden safe-area-pb border-t border-slate-ui/50 bg-midnight/90 backdrop-blur-xl">
+      <div className="flex items-center justify-around px-1 py-1.5">
+        {bottomItems.map((item) => {
+          const active =
+            item.href === "/add"
+              ? pathname.startsWith("/add") || pathname.startsWith("/qsl/send")
+              : isActive(pathname, item.href);
 
           if (item.isCenter) {
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex flex-col items-center -mt-4 sm:-mt-5 px-1"
+                className="flex flex-col items-center -mt-5 px-1"
                 aria-label={item.label}
               >
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full gradient-purple flex items-center justify-center shadow-lg shadow-ham-purple/30">
-                  <item.icon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-                </div>
-              </Link>
-            );
-          }
-
-          if ("isBrand" in item && item.isBrand) {
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 px-2 sm:px-3 py-1.5 rounded-xl transition-colors min-w-0 flex-1 max-w-[4.5rem]",
-                  isActive ? "text-ham-purple" : "text-gray-500"
-                )}
-                aria-label="QRZ Home"
-              >
-                <BrandMark link={false} size="tab" className="h-7 w-auto !rounded-none bg-transparent" />
-                <span
-                  className={cn(
-                    "text-[10px] font-medium truncate w-full text-center",
-                    isActive ? "text-ham-purple" : "text-gray-500"
-                  )}
-                >
-                  Home
+                <span className="w-12 h-12 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/40 ring-4 ring-midnight">
+                  <item.icon className="w-6 h-6 text-white" />
                 </span>
               </Link>
             );
           }
 
-          const Icon = item.icon!;
           return (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-0.5 px-2 sm:px-3 py-1.5 rounded-xl transition-colors min-w-0 flex-1 max-w-[4.5rem]",
-                isActive ? "text-ham-purple" : "text-gray-400"
+                "flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl min-w-0 flex-1 max-w-[4.5rem] transition-colors",
+                active ? "text-white" : "text-gray-500"
               )}
             >
-              <Icon className="w-5 h-5 shrink-0" />
-              <span className="text-[10px] font-medium truncate w-full text-center">{item.label}</span>
+              <item.icon className={cn("w-5 h-5", active && "text-primary")} />
+              <span className="text-[10px] font-medium truncate">{item.label}</span>
             </Link>
           );
         })}
@@ -155,69 +394,72 @@ export function BottomNav() {
   );
 }
 
-export function DesktopSidebar() {
+export function SiteFooter() {
   const pathname = usePathname();
-  const { canAccessAdmin, isLoggedIn } = useAuth();
-  const { t } = useSiteCopy();
+  if (hideChrome(pathname)) return null;
 
-  const sidebarItems = [
-    { href: "/", icon: Home, label: "Home" },
-    { href: "/feed", icon: Rss, label: "CQ Feed" },
-    { href: "/search", icon: Search, label: "Search Users" },
-    { href: "/messages", icon: MessageSquare, label: "Messages" },
-    { href: "/repeaters", icon: Radio, label: "Repeaters" },
-    { href: "/card", icon: CreditCard, label: "My Digital Card" },
-    { href: "/qsl", icon: Wallet, label: "QSL Wallet" },
-    { href: "/network", icon: Users, label: "My Network" },
-    { href: "/analytics", icon: BarChart3, label: "Analytics" },
-    { href: "/download", icon: Download, label: "Download App" },
-    { href: "/profile/edit", icon: UserPen, label: "Edit Profile" },
-    { href: "/developer", icon: KeyRound, label: "API" },
-    ...(isLoggedIn && canAccessAdmin
-      ? [{ href: "/admin", icon: Shield, label: "Admin Panel" } as const]
-      : []),
-    { href: "/menu", icon: Settings, label: "Settings" },
+  const cols = [
+    {
+      title: "Platform",
+      links: [
+        { href: "/card", label: "QRZ Card" },
+        { href: "/qsl", label: "QSL Wallet" },
+        { href: "/repeaters", label: "Repeaters" },
+        { href: "/developer", label: "Developer API" },
+      ],
+    },
+    {
+      title: "Community",
+      links: [
+        { href: "/feed", label: "CQ Feed" },
+        { href: "/gram", label: "CQ Gram" },
+        { href: "/search", label: "Operators" },
+        { href: "/map", label: "Live map" },
+      ],
+    },
+    {
+      title: "Support",
+      links: [
+        { href: "/contact", label: "Help Center" },
+        { href: "/contact", label: "Contact" },
+        { href: "/download", label: "Download app" },
+      ],
+    },
   ];
 
   return (
-    <aside className="app-sidebar hidden md:flex flex-col w-56 lg:w-64 bg-ham-purple-dark text-white p-3 lg:p-4">
-      <Link href="/" className="mb-6 lg:mb-8 px-2 block shrink-0">
-        <BrandMark link={false} size="nav" className="h-10 w-auto max-w-[160px]" />
-        <p className="text-white/50 text-xs mt-2">{t("global.brand_tagline")}</p>
-      </Link>
-
-      <nav className="flex-1 min-h-0 space-y-1 overflow-y-auto">
-        {sidebarItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href === "/" && pathname === "/") ||
-            (item.href === "/admin" && pathname.startsWith("/admin")) ||
-            (item.href !== "/" && item.href !== "/admin" && pathname.startsWith(item.href));
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-2.5 lg:gap-3 px-2.5 lg:px-3 py-2 lg:py-2.5 rounded-xl text-sm font-medium transition-colors",
-                isActive ? "bg-white/15 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"
-              )}
-            >
-              <item.icon className="w-5 h-5 shrink-0" />
-              <span className="truncate">{item.label}</span>
-            </Link>
-          );
-        })}
-
-      </nav>
-
-      <Link
-        href="/add"
-        className="mt-auto shrink-0 flex items-center justify-center gap-2 gradient-purple rounded-xl py-2.5 lg:py-3 text-sm font-medium border border-white/10 hover:opacity-90 transition-opacity"
-      >
-        <Plus className="w-5 h-5" />
-        Add
-      </Link>
-    </aside>
+    <footer className="mt-16 border-t border-slate-ui/40 bg-navy/40 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="col-span-2 lg:col-span-1">
+          <NavLogo />
+          <p className="text-sm text-muted-text mt-4 max-w-xs leading-relaxed">
+            The radio operator network. Profiles, feeds, QSL cards and a live map for the 11m band and beyond.
+          </p>
+          <span className="qrz-chip mt-4">
+            <span className="qrz-live-dot" />
+            Operators on air right now
+          </span>
+        </div>
+        {cols.map((c) => (
+          <div key={c.title}>
+            <p className="text-xs font-semibold tracking-[0.14em] uppercase text-muted-text">{c.title}</p>
+            <ul className="mt-4 space-y-2.5">
+              {c.links.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} className="text-sm text-gray-700 hover:text-white transition-colors">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-slate-ui/40">
+        <p className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-muted-text text-center">
+          © {new Date().getFullYear()} QRZ. All rights reserved.
+        </p>
+      </div>
+    </footer>
   );
 }

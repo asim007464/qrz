@@ -2,18 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search as SearchIcon, MapPin, Eye, Radio } from "lucide-react";
-import Image from "next/image";
+import { Search as SearchIcon, MapPin, Eye, IdCard } from "lucide-react";
 import dynamic from "next/dynamic";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Input } from "@/components/ui/Input";
-import { Badge } from "@/components/ui/Badge";
+import { Avatar } from "@/components/home/HomeSections";
 import type { MapOperator } from "@/app/api/operators/route";
 
 const OperatorsMap = dynamic(
   () => import("@/components/home/OperatorsMap").then((m) => m.OperatorsMap),
-  { ssr: false, loading: () => <div className="h-56 bg-gray-50 animate-pulse rounded-xl" /> }
+  { ssr: false, loading: () => <div className="h-72 bg-navy border border-slate-ui/60 animate-pulse rounded-2xl" /> }
 );
 
 type SearchUser = {
@@ -29,102 +27,124 @@ type SearchUser = {
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
   const [users, setUsers] = useState<SearchUser[]>([]);
   const [mapOperators, setMapOperators] = useState<MapOperator[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Pick up ?q= from the home page search box.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q") || "";
+    if (q) {
+      setQuery(q);
+      setDebounced(q);
+    }
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(query), 250);
+    return () => clearTimeout(t);
+  }, [query]);
+
   useEffect(() => {
     let cancelled = false;
-    const params = new URLSearchParams({ limit: "50" });
-    if (query.trim()) params.set("q", query.trim());
-
-    setLoading(true);
-    Promise.all([
-      fetch(`/api/users?${params}`).then((r) => (r.ok ? r.json() : [])),
-      fetch("/api/operators?limit=100").then((r) => (r.ok ? r.json() : [])),
-    ])
-      .then(([userData, mapData]) => {
-        if (cancelled) return;
-        setUsers(Array.isArray(userData) ? userData : []);
-        setMapOperators(Array.isArray(mapData) ? mapData : []);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
+    fetch("/api/operators?limit=200")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => !cancelled && setMapOperators(Array.isArray(d) ? d : []))
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [query]);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams({ limit: "50" });
+    if (debounced.trim()) params.set("q", debounced.trim());
+    setLoading(true);
+    fetch(`/api/users?${params}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => !cancelled && setUsers(Array.isArray(d) ? d : []))
+      .catch(() => undefined)
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [debounced]);
 
   return (
     <AppShell>
-      <PageHeader title="Search Users" backHref="/" />
+      <PageHeader title="Operators" subtitle="Search the network by callsign, name or location" />
 
-      <div className="relative mb-4">
-        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-        <Input
-          placeholder="Search by callsign, name, or location..."
+      <div className="relative mb-6">
+        <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <input
+          placeholder="Search by callsign, name, or location…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="pl-10"
+          className="w-full h-12 rounded-full bg-navy border border-slate-ui/70 pl-12 pr-5 text-sm text-light-text placeholder:text-gray-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+          autoFocus
         />
       </div>
 
-      <div className="mb-4">
-        <h2 className="text-xs font-bold tracking-widest uppercase text-gray-600 mb-2">
-          All operators on map
+      <OperatorsMap operators={mapOperators} className="h-72 sm:h-96 mb-8" />
+
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="font-display text-lg font-semibold text-light-text">
+          {debounced.trim() ? `Results for “${debounced.trim()}”` : "All operators"}
         </h2>
-        <OperatorsMap operators={mapOperators} className="h-72 sm:h-96" />
+        {!loading && <span className="text-xs text-muted-text">{users.length} found</span>}
       </div>
 
-      <div className="space-y-2">
-        {loading && <p className="text-center text-gray-400 py-8 text-sm">Loading operators…</p>}
+      <div className="grid sm:grid-cols-2 gap-3">
+        {loading &&
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-[84px] rounded-2xl bg-navy border border-slate-ui/60 animate-pulse" />
+          ))}
 
         {!loading &&
           users.map((user) => (
             <Link
               key={user.id}
               href={`/profile/${user.callsign}`}
-              className="flex items-center gap-3 p-4 bg-white rounded-2xl card-shadow border border-gray-100 hover:border-ham-accent/30 transition-colors"
+              className="qrz-card qrz-card-hover flex items-center gap-3 p-4"
             >
-              <Image
-                src={user.avatar}
-                alt={user.callsign}
-                width={52}
-                height={52}
-                className="w-13 h-13 rounded-full object-cover"
-              />
+              <Avatar src={user.avatar} callsign={user.callsign} size={48} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-ham-purple">{user.callsign}</span>
+                  <span className="font-display font-semibold text-light-text truncate">{user.callsign}</span>
                   {user.onAir && (
-                    <Badge variant="success" className="text-[10px]">
-                      <Radio className="w-3 h-3 mr-0.5" />
-                      ON AIR
-                    </Badge>
+                    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium text-cyan bg-cyan/10 border border-cyan/30">
+                      <span className="w-1 h-1 rounded-full bg-cyan" />
+                      On air
+                    </span>
                   )}
                 </div>
-                <p className="text-sm text-gray-600">{user.name}</p>
-                <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
-                  <MapPin className="w-3 h-3" />
-                  {user.location}
-                </div>
+                <p className="text-sm text-gray-600 truncate">{user.name}</p>
+                {user.location && (
+                  <p className="flex items-center gap-1 text-xs text-muted-text mt-0.5 truncate">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    {user.location}
+                  </p>
+                )}
               </div>
-              <div className="text-right shrink-0">
-                <div className="flex items-center gap-1 text-xs text-gray-400">
+              <div className="text-right shrink-0 space-y-1">
+                <p className="flex items-center justify-end gap-1 text-xs text-muted-text">
                   <Eye className="w-3.5 h-3.5" />
                   {user.profileViews}
-                </div>
-                <p className="text-xs text-gray-400 mt-1">{user.cardsReceived} QSLs</p>
+                </p>
+                <p className="flex items-center justify-end gap-1 text-xs text-muted-text">
+                  <IdCard className="w-3.5 h-3.5" />
+                  {user.cardsReceived}
+                </p>
               </div>
             </Link>
           ))}
-
-        {!loading && users.length === 0 && (
-          <p className="text-center text-gray-400 py-12 text-sm">No users found</p>
-        )}
       </div>
+
+      {!loading && users.length === 0 && (
+        <div className="qrz-card p-10 text-center text-sm text-muted-text">No operators found.</div>
+      )}
     </AppShell>
   );
 }

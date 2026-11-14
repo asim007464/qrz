@@ -138,7 +138,7 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
         return (
           <div
             key={activity.id}
-            className="bg-white rounded-2xl p-4 card-shadow border border-gray-100"
+            className="qrz-card p-5"
           >
             <div className="flex items-start gap-3">
               <Link href={`/profile/${activity.user.callsign}`}>
@@ -154,14 +154,14 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
                   <Link
                     href={`/profile/${activity.user.callsign}`}
-                    className="font-semibold text-ham-purple hover:underline"
+                    className="font-display font-semibold text-light-text hover:text-white"
                   >
                     {activity.user.callsign}
                   </Link>
                   <span className="text-xs text-gray-400">{activity.timestamp}</span>
                 </div>
                 {activity.content ? (
-                  <p className="text-sm text-gray-700 mt-1">{activity.content}</p>
+                  <p className="text-sm text-gray-700 mt-1.5 leading-relaxed whitespace-pre-line">{activity.content}</p>
                 ) : null}
                 {activity.image && (
                   <div className="mt-3 rounded-xl overflow-hidden">
@@ -170,7 +170,7 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
                       <img
                         src={activity.image}
                         alt="Post"
-                        className="w-full h-40 object-cover"
+                        className="w-full max-h-[420px] object-cover"
                       />
                     ) : (
                       <Image

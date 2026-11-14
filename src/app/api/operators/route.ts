@@ -13,6 +13,15 @@ export type MapOperator = {
   latitude: number;
   longitude: number;
   onAir: boolean;
+  band?: string | null;
+  frequency?: string | null;
+  mode?: string | null;
+  cqZone?: string | null;
+  ituZone?: string | null;
+  grid?: string | null;
+  socialLinks?: Record<string, string> | null;
+  cardsReceived?: number;
+  profileViews?: number;
   distanceKm?: number;
 };
 
@@ -27,7 +36,7 @@ export async function GET(request: Request) {
   const { data, error } = await admin
     .from("profiles")
     .select(
-      "id, callsign, name, avatar_url, location, country, latitude, longitude, on_air, is_blocked, created_at"
+      "id, callsign, name, avatar_url, location, country, latitude, longitude, on_air, is_blocked, created_at, active_band, active_frequency, active_mode, cq_zone, itu_zone, grid, social_links, cards_received, profile_views, active_band, active_frequency, active_mode, cq_zone, itu_zone, grid, social_links, cards_received, profile_views"
     )
     .not("latitude", "is", null)
     .not("longitude", "is", null)
@@ -49,6 +58,15 @@ export async function GET(request: Request) {
       latitude: row.latitude as number,
       longitude: row.longitude as number,
       onAir: Boolean(row.on_air),
+      band: row.active_band,
+      frequency: row.active_frequency,
+      mode: row.active_mode,
+      cqZone: row.cq_zone,
+      ituZone: row.itu_zone,
+      grid: row.grid,
+      socialLinks: (row.social_links as Record<string, string> | null) ?? null,
+      cardsReceived: row.cards_received ?? 0,
+      profileViews: row.profile_views ?? 0,
     }));
 
   if (Number.isFinite(nearLat) && Number.isFinite(nearLng)) {

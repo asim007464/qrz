@@ -8,13 +8,7 @@ type CardProps = {
 
 export function Card({ children, className, padding = true }: CardProps) {
   return (
-    <div
-      className={cn(
-        "bg-white rounded-2xl card-shadow border border-gray-100",
-        padding && "p-3 sm:p-4",
-        className
-      )}
-    >
+    <div className={cn("qrz-card", padding && "p-4 sm:p-5", className)}>
       {children}
     </div>
   );

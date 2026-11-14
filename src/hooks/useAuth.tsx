@@ -32,6 +32,10 @@ export interface UserProfile {
   hrdlog_callsign?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  on_air?: boolean | null;
+  social_links?: Record<string, string> | null;
+  cards_received?: number | null;
+  profile_views?: number | null;
 }
 
 type AuthContextValue = {
@@ -90,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = await supabase
       .from("profiles")
       .select(
-        "name, callsign, email, role, is_blocked, avatar_url, location, country, itu_zone, active_band, active_frequency, active_mode, cq_zone, grid, hrdlog_callsign, latitude, longitude",
+        "name, callsign, email, role, is_blocked, avatar_url, location, country, itu_zone, active_band, active_frequency, active_mode, cq_zone, grid, hrdlog_callsign, latitude, longitude, on_air, social_links, cards_received, profile_views",
       )
       .eq("id", authUser.id)
       .maybeSingle();

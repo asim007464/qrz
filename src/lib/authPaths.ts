@@ -1,6 +1,8 @@
 /** App pages guests can browse without signing in. */
 export const GUEST_ACCESSIBLE_PATHS = [
   "/",
+  "/map",
+  "/gram",
   "/download",
   "/download/android-apk",
   "/download/ios-ipa",

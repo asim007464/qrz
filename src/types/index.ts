@@ -103,6 +103,8 @@ export type ActivityItem = {
   content: string;
   image?: string;
   timestamp: string;
+  createdAt?: string;
+  replyCount?: number;
   replies?: ActivityReply[];
 };
 

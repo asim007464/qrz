@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("feed_posts")
-    .select("id, content, image_url, created_at, user_id, profiles(id, name, callsign, avatar_url)")
+    .select("id, content, image_url, created_at, user_id, profiles(id, name, callsign, avatar_url), feed_replies(count)")
     .order("created_at", { ascending: false })
     .limit(limit);
 
@@ -40,6 +40,9 @@ export async function GET(request: Request) {
       content: post.content,
       image_url: post.image_url,
       created_at: post.created_at,
+      reply_count: Array.isArray(post.feed_replies)
+        ? Number((post.feed_replies[0] as { count?: number } | undefined)?.count ?? 0)
+        : 0,
       user: profile
         ? {
             id: profile.id,

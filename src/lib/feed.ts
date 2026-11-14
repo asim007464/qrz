@@ -6,6 +6,7 @@ export type FeedApiPost = {
   content: string;
   image_url?: string | null;
   created_at: string;
+  reply_count?: number;
   user?: {
     name?: string | null;
     callsign?: string | null;
@@ -20,6 +21,8 @@ export function mapFeedPost(post: FeedApiPost): ActivityItem {
     content: post.content,
     image: post.image_url || undefined,
     timestamp: relativeTime(post.created_at),
+    createdAt: post.created_at,
+    replyCount: post.reply_count ?? 0,
     user: {
       callsign,
       name: post.user?.name || callsign,
