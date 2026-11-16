@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { Check, Copy, KeyRound, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -221,7 +222,7 @@ export default function DeveloperPage() {
 
         {pageError && <p className="mt-4 text-sm text-red-600">{pageError}</p>}
 
-        {isLoggedIn && !keyInfo && !pageError && <p className="mt-4 text-sm text-gray-500">Loading your API key…</p>}
+        {isLoggedIn && !keyInfo && !pageError && <Skeleton className="mt-4 h-12 rounded-xl" />}
 
         {keyInfo && (
           <div className="mt-4 space-y-3">

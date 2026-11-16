@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { avatarForCallsign } from "@/lib/profileDefaults";
+import { avatarUrlsFor } from "@/lib/imageUrlsServer";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   let query = admin
     .from("profiles")
     .select(
-      "id, callsign, name, avatar_url, location, country, on_air, profile_views, cards_received, latitude, longitude"
+      "id, callsign, name, location, country, on_air, profile_views, cards_received, latitude, longitude"
     )
     .eq("is_blocked", false)
     .neq("callsign", "")
@@ -27,12 +27,13 @@ export async function GET(request: Request) {
 
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  const avatarOf = await avatarUrlsFor(admin, (data || []).map((r) => ({ id: r.id, callsign: r.callsign })));
 
   const users = (data || []).map((row) => ({
     id: row.id,
     callsign: row.callsign,
     name: row.name || row.callsign,
-    avatar: avatarForCallsign(row.callsign, row.avatar_url),
+    avatar: avatarOf(row.id, row.callsign),
     location: row.location || "",
     country: row.country || "",
     onAir: Boolean(row.on_air),

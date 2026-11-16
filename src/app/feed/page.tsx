@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FeedCardSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { PenSquare } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -53,7 +54,7 @@ export default function CQFeedPage() {
       </Card>
 
       {loading ? (
-        <p className="text-sm text-gray-500 py-8 text-center">Loading feed…</p>
+        <div className="space-y-3"><FeedCardSkeleton /><FeedCardSkeleton /><FeedCardSkeleton /></div>
       ) : feedItems.length === 0 ? (
         <Card className="text-center py-10 space-y-3">
           <p className="text-sm text-gray-600">{t("feed.empty")}</p>

@@ -433,7 +433,7 @@ export function SiteFooter() {
         <div className="col-span-2 lg:col-span-1">
           <NavLogo />
           <p className="text-sm text-muted-text mt-4 max-w-xs leading-relaxed">
-            The radio operator network. Profiles, feeds, QSL cards and a live map for the 11m band and beyond.
+            The radio operator network. Profiles, feeds, QSL cards and a live map for amateur radio operators worldwide.
           </p>
           <span className="qrz-chip mt-4">
             <span className="qrz-live-dot" />

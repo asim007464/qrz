@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { Search as SearchIcon, MapPin, Eye, IdCard } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -11,7 +12,7 @@ import type { MapOperator } from "@/app/api/operators/route";
 
 const OperatorsMap = dynamic(
   () => import("@/components/home/OperatorsMap").then((m) => m.OperatorsMap),
-  { ssr: false, loading: () => <div className="h-72 bg-navy border border-slate-ui/60 animate-pulse rounded-2xl" /> }
+  { ssr: false, loading: () => <Skeleton className="h-72 sm:h-96 mb-8 rounded-2xl" /> }
 );
 
 type SearchUser = {
@@ -99,7 +100,7 @@ export default function SearchPage() {
       <div className="grid sm:grid-cols-2 gap-3">
         {loading &&
           Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-[84px] rounded-2xl bg-navy border border-slate-ui/60 animate-pulse" />
+            <Skeleton key={i} className="h-[84px] rounded-2xl" />
           ))}
 
         {!loading &&

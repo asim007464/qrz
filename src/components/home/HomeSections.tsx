@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -21,12 +22,19 @@ import { OperatorCard, type CardOperator } from "@/components/home/OperatorCard"
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import {
+  FeedCardSkeleton,
+  GramTileSkeleton,
+  OperatorCardSkeleton,
+  OperatorRowSkeleton,
+  Skeleton,
+} from "@/components/ui/Skeleton";
 
 const OperatorsMap = dynamic(
   () => import("@/components/home/OperatorsMap").then((m) => m.OperatorsMap),
   {
     ssr: false,
-    loading: () => <div className="h-[420px] rounded-2xl border border-slate-ui/60 bg-navy animate-pulse" />,
+    loading: () => <Skeleton className="h-[340px] sm:h-[460px] rounded-2xl border border-slate-ui/40" />,
   }
 );
 
@@ -81,10 +89,13 @@ export function Avatar({
     );
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={src}
       alt={callsign}
+      width={size}
+      height={size}
+      // Our own /api/img URLs are resized + converted to WebP by Next.js
+      unoptimized={!src.startsWith("/")}
       style={{ width: size, height: size }}
       className={cn("rounded-full object-cover shrink-0", className)}
     />
@@ -114,7 +125,7 @@ type HeroProps = {
 };
 
 export function HomeHero({ operators, loading }: HeroProps) {
-  const { isLoggedIn, profile, user } = useAuth();
+  const { isLoggedIn, profile, user, loading: authLoading } = useAuth();
   const [index, setIndex] = useState(0);
   const touchX = useRef<number | null>(null);
 
@@ -165,8 +176,8 @@ export function HomeHero({ operators, loading }: HeroProps) {
         id: "qrz",
         callsign: "QRZ",
         location: "Los Angeles",
-        band: "11m",
-        frequency: "27.555 MHz",
+        band: "20m",
+        frequency: "14.200 MHz",
         mode: "USB",
         cqZone: "22",
         ituZone: "8",
@@ -182,23 +193,17 @@ export function HomeHero({ operators, loading }: HeroProps) {
 
   const countries = new Set(operators.map((o) => o.country).filter(Boolean)).size;
   const onAir = operators.filter((o) => o.onAir).length;
-  const freq = profile?.active_frequency || "27.555 MHz";
-  const band = profile?.active_band || "11m";
 
   return (
     <section className="relative grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-14 items-center pt-10 sm:pt-14 lg:pt-20 pb-12">
       <div className="min-w-0">
-        <span className="qrz-chip">
-          <span className="qrz-live-dot" />
-          {freq} · {band} band · live
-        </span>
-        <h1 className="qrz-hero-title mt-5 text-light-text">
+        <h1 className="qrz-hero-title text-light-text">
           Where radio operators
           <br className="hidden sm:block" /> meet <span className="text-[#2f74f0]">on air.</span>
         </h1>
         <p className="mt-5 text-base text-muted-text max-w-lg leading-relaxed">
-          QRZ is the social network for the 11m band: operator profile cards, the CQ feed, QSL cards
-          and a live map of who is on the air right now.
+          QRZ is the social network for amateur (ham) radio operators: profile cards, the CQ feed,
+          QSL cards and a live map of who is on the air right now.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           {isLoggedIn ? (
@@ -218,18 +223,18 @@ export function HomeHero({ operators, loading }: HeroProps) {
           <div>
             <dt className="sr-only">Operators</dt>
             <dd className="font-display text-2xl font-semibold text-light-text">
-              {loading ? "—" : operators.length.toLocaleString()}
+              {loading ? <Skeleton className="h-7 w-10" /> : operators.length.toLocaleString()}
             </dd>
             <p className="text-xs text-muted-text mt-0.5">operators</p>
           </div>
           <div>
             <dt className="sr-only">Countries</dt>
-            <dd className="font-display text-2xl font-semibold text-light-text">{loading ? "—" : countries}</dd>
+            <dd className="font-display text-2xl font-semibold text-light-text">{loading ? <Skeleton className="h-7 w-8" /> : countries}</dd>
             <p className="text-xs text-muted-text mt-0.5">countries</p>
           </div>
           <div>
             <dt className="sr-only">On air now</dt>
-            <dd className="font-display text-2xl font-semibold text-light-text">{loading ? "—" : onAir}</dd>
+            <dd className="font-display text-2xl font-semibold text-light-text">{loading ? <Skeleton className="h-7 w-8" /> : onAir}</dd>
             <p className="text-xs text-muted-text mt-0.5 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan" />
               on air now
@@ -249,15 +254,19 @@ export function HomeHero({ operators, loading }: HeroProps) {
         }}
       >
         <div className="pointer-events-none absolute inset-0 -m-10 rounded-full bg-primary/10 blur-3xl" />
-        <OperatorCard
-          key={cards[safeIndex].id}
-          operator={cards[safeIndex]}
-          index={safeIndex}
-          total={total}
-          onPrev={() => go(-1)}
-          onNext={() => go(1)}
-          className="max-w-md mx-auto lg:ml-auto"
-        />
+        {loading || authLoading ? (
+          <OperatorCardSkeleton className="max-w-md mx-auto lg:ml-auto" />
+        ) : (
+          <OperatorCard
+            key={cards[safeIndex].id}
+            operator={cards[safeIndex]}
+            index={safeIndex}
+            total={total}
+            onPrev={() => go(-1)}
+            onNext={() => go(1)}
+            className="max-w-md mx-auto lg:ml-auto"
+          />
+        )}
       </div>
     </section>
   );
@@ -317,7 +326,7 @@ export function StatTiles({ myPostsWithImages }: { myPostsWithImages: number }) 
           </span>
           <div className="min-w-0">
             <p className="font-display text-2xl font-semibold text-light-text leading-none">
-              {t.value ?? "—"}
+              {t.value == null ? <Skeleton className="h-6 w-8" /> : t.value}
             </p>
             <p className="text-xs text-muted-text mt-1.5">{t.label}</p>
           </div>
@@ -340,12 +349,13 @@ export function GramTile({ item, className }: { item: ActivityItem; className?: 
         className
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={item.image}
+      <Image
+        src={item.image as string}
         alt={item.content || `Photo by ${item.user.callsign}`}
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-        loading="lazy"
+        fill
+        sizes="(min-width: 768px) 33vw, (min-width: 640px) 33vw, 100vw"
+        unoptimized={!(item.image as string).startsWith("/")}
+        className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/20 to-transparent" />
       <div className="absolute left-0 right-0 bottom-0 p-4">
@@ -356,7 +366,7 @@ export function GramTile({ item, className }: { item: ActivityItem; className?: 
   );
 }
 
-export function CQGramSection({ items }: { items: ActivityItem[] }) {
+export function CQGramSection({ items, loading = false }: { items: ActivityItem[]; loading?: boolean }) {
   const { isLoggedIn } = useAuth();
   const photos = items.filter((i) => i.image).slice(0, 3);
 
@@ -380,7 +390,13 @@ export function CQGramSection({ items }: { items: ActivityItem[] }) {
           </>
         }
       />
-      {photos.length > 0 ? (
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <GramTileSkeleton />
+          <div className="hidden sm:block"><GramTileSkeleton /></div>
+          <div className="hidden sm:block"><GramTileSkeleton /></div>
+        </div>
+      ) : photos.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {photos.map((p) => (
             <GramTile key={p.id} item={p} />
@@ -456,7 +472,7 @@ export function FeedCard({ item }: { item: ActivityItem }) {
   );
 }
 
-export function CQFeedSection({ items }: { items: ActivityItem[] }) {
+export function CQFeedSection({ items, loading = false }: { items: ActivityItem[]; loading?: boolean }) {
   const { isLoggedIn } = useAuth();
   const posts = items.filter((i) => i.content).slice(0, 3);
 
@@ -471,7 +487,13 @@ export function CQFeedSection({ items }: { items: ActivityItem[] }) {
           </Link>
         }
       />
-      {posts.length > 0 ? (
+      {loading ? (
+        <div className="grid gap-4 md:grid-cols-3">
+          <FeedCardSkeleton />
+          <FeedCardSkeleton />
+          <FeedCardSkeleton />
+        </div>
+      ) : posts.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-3">
           {posts.map((p) => (
             <FeedCard key={p.id} item={p} />
@@ -526,7 +548,13 @@ export function OperatorRow({ op }: { op: MapOperator }) {
   );
 }
 
-export function OperatorsSection({ operators }: { operators: MapOperator[] }) {
+export function OperatorsSection({
+  operators,
+  loading = false,
+}: {
+  operators: MapOperator[];
+  loading?: boolean;
+}) {
   const router = useRouter();
   const { isLoggedIn } = useAuth();
   const [q, setQ] = useState("");
@@ -577,10 +605,11 @@ export function OperatorsSection({ operators }: { operators: MapOperator[] }) {
             </button>
           </form>
           <div className="mt-3 divide-y divide-slate-ui/40">
-            {operators.slice(0, 6).map((op) => (
+            {loading && Array.from({ length: 5 }).map((_, i) => <OperatorRowSkeleton key={i} />)}
+            {!loading && operators.slice(0, 6).map((op) => (
               <OperatorRow key={op.id} op={op} />
             ))}
-            {operators.length === 0 && (
+            {!loading && operators.length === 0 && (
               <p className="text-sm text-muted-text text-center py-8">No operators on the map yet.</p>
             )}
           </div>

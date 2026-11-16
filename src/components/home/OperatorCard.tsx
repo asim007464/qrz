@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   AudioLines,
@@ -163,10 +164,13 @@ export function OperatorCard({ operator, index, total, onPrev, onNext, className
       <div className="relative flex items-start justify-between gap-4">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           {operator.avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Image
               src={operator.avatar}
               alt={operator.callsign}
+              width={64}
+              height={64}
+              priority
+              unoptimized={!operator.avatar.startsWith("/")}
               className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover ring-2 ring-primary/50"
             />
           ) : (

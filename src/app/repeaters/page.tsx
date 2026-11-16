@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { ExternalLink, MapPin, Radio, Search } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -98,7 +99,7 @@ export default function RepeatersPage() {
       </Card>
 
       {loading ? (
-        <p className="text-center text-gray-500 py-12">Loading repeaters…</p>
+        <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
       ) : repeaters.length === 0 ? (
         <Card className="text-center py-12">
           <Radio className="w-12 h-12 text-gray-300 mx-auto mb-3" />

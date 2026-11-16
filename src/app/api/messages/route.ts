@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { publicAvatarUrl } from "@/lib/imageUrls";
 
 async function getAuthenticatedUser(request: Request) {
   const authHeader = request.headers.get("authorization");
@@ -81,7 +82,7 @@ export async function GET(request: Request) {
               id: peer.id,
               callsign: peer.callsign || "",
               name: peer.name || peer.callsign || "",
-              avatar: peer.avatar_url,
+              avatar: publicAvatarUrl(peer.id, peer.callsign || "", peer.avatar_url),
             }
           : null,
       };
@@ -180,7 +181,7 @@ export async function POST(request: Request) {
           id: peer.id,
           callsign: peer.callsign || callsign,
           name: peer.name || peer.callsign || callsign,
-          avatar: peer.avatar_url,
+          avatar: publicAvatarUrl(peer.id, peer.callsign || "", peer.avatar_url),
         },
       },
       message: sentMessage,

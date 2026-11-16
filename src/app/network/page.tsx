@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OperatorRowSkeleton } from "@/components/ui/Skeleton";
 import { UserPlus } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -103,7 +104,7 @@ export default function NetworkPage() {
       <Tabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} className="mb-4" />
 
       <div className="bg-white rounded-2xl card-shadow border border-gray-100 divide-y divide-gray-50">
-        {loading && <p className="text-center text-gray-400 py-8 text-sm">Loading network…</p>}
+        {loading && <div className="qrz-card p-2 ">{Array.from({ length: 5 }).map((_, i) => <OperatorRowSkeleton key={i} />)}</div>}
         {!loading &&
           filtered.map((user) => <NetworkUserRow key={user.id} user={user} />)}
         {!loading && filtered.length === 0 && (

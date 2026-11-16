@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, use, useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
@@ -153,7 +154,7 @@ export default function ConversationPage({ params }: Props) {
 
       <div className="rounded-2xl border border-gray-100 bg-white card-shadow flex flex-col min-h-[420px] max-h-[min(70vh,640px)]">
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-2">
-          {loading && <p className="text-sm text-gray-500 text-center py-8">Loading…</p>}
+          {loading && (<div className="space-y-3 py-2"><Skeleton className="h-10 w-2/3 rounded-2xl" /><Skeleton className="h-10 w-1/2 rounded-2xl ml-auto" /><Skeleton className="h-10 w-3/5 rounded-2xl" /></div>)}
           {!loading && !messages.length && (
             <p className="text-sm text-gray-500 text-center py-8">
               No messages yet. Say hello to start the conversation.

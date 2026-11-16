@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import {
   CQFeedSection,
@@ -12,6 +12,7 @@ import {
 } from "@/components/home/HomeSections";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchFeedItems } from "@/lib/feed";
+import { haversineKm } from "@/lib/geocode";
 import type { MapOperator } from "@/app/api/operators/route";
 import type { ActivityItem } from "@/types";
 
@@ -19,14 +20,16 @@ export default function HomePage() {
   const { isLoggedIn, profile, user } = useAuth();
   const [feedItems, setFeedItems] = useState<ActivityItem[]>([]);
   const [operators, setOperators] = useState<MapOperator[]>([]);
-  const [nearby, setNearby] = useState<MapOperator[]>([]);
+  const [loadingFeed, setLoadingFeed] = useState(true);
   const [loadingOps, setLoadingOps] = useState(true);
 
+  // Both requests start in parallel on first render.
   useEffect(() => {
     let cancelled = false;
-    fetchFeedItems(50)
+    fetchFeedItems(30)
       .then((items) => !cancelled && setFeedItems(items))
-      .catch(() => !cancelled && setFeedItems([]));
+      .catch(() => !cancelled && setFeedItems([]))
+      .finally(() => !cancelled && setLoadingFeed(false));
     fetch("/api/operators?limit=200")
       .then((r) => (r.ok ? r.json() : []))
       .then((data: MapOperator[]) => !cancelled && setOperators(Array.isArray(data) ? data : []))
@@ -37,23 +40,17 @@ export default function HomePage() {
     };
   }, []);
 
-  // Nearby list sorted by distance from the signed-in operator.
-  useEffect(() => {
-    let cancelled = false;
-    const params = new URLSearchParams({ limit: "6" });
-    if (user?.id) params.set("exclude", user.id);
-    if (profile?.latitude != null && profile?.longitude != null) {
-      params.set("lat", String(profile.latitude));
-      params.set("lng", String(profile.longitude));
-    }
-    fetch(`/api/operators?${params}`)
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data: MapOperator[]) => !cancelled && setNearby(Array.isArray(data) ? data : []))
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id, profile?.latitude, profile?.longitude]);
+  // Nearby list: computed locally from the operators we already have.
+  const nearby = useMemo(() => {
+    const others = operators.filter((o) => o.id !== user?.id);
+    const lat = profile?.latitude;
+    const lng = profile?.longitude;
+    if (lat == null || lng == null) return others.slice(0, 6);
+    return others
+      .map((o) => ({ ...o, distanceKm: haversineKm(lat, lng, o.latitude, o.longitude) }))
+      .sort((a, b) => a.distanceKm - b.distanceKm)
+      .slice(0, 6);
+  }, [operators, user?.id, profile?.latitude, profile?.longitude]);
 
   const myPhotoPosts = profile
     ? feedItems.filter((i) => i.image && i.user.callsign === profile.callsign).length
@@ -65,9 +62,9 @@ export default function HomePage() {
 
       <div className="space-y-14 sm:space-y-16 pb-4">
         {isLoggedIn && <StatTiles myPostsWithImages={myPhotoPosts} />}
-        <CQGramSection items={feedItems} />
-        <CQFeedSection items={feedItems} />
-        <OperatorsSection operators={nearby} />
+        <CQGramSection items={feedItems} loading={loadingFeed} />
+        <CQFeedSection items={feedItems} loading={loadingFeed} />
+        <OperatorsSection operators={nearby} loading={loadingOps} />
         <UsersMapSection operators={operators} />
       </div>
     </AppShell>

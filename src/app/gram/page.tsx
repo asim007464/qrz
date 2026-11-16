@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { Images, Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -44,7 +45,7 @@ export default function CQGramPage() {
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="aspect-[4/5] rounded-2xl bg-navy border border-slate-ui/60 animate-pulse" />
+            <Skeleton key={i} className="aspect-[4/5] rounded-2xl" />
           ))}
         </div>
       ) : items.length === 0 ? (

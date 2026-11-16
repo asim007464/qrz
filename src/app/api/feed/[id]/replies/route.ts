@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { publicAvatarUrl } from "@/lib/imageUrls";
 
 async function getAuthenticatedUser(request: Request) {
   const authHeader = request.headers.get("authorization");
@@ -50,7 +51,7 @@ export async function GET(_request: Request, context: RouteContext) {
             id: profile.id,
             name: profile.name,
             callsign: profile.callsign,
-            avatar_url: profile.avatar_url,
+            avatar_url: publicAvatarUrl(profile.id, profile.callsign || "", profile.avatar_url),
           }
         : null,
     };

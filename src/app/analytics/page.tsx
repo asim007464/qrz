@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
@@ -82,7 +83,7 @@ export default function AnalyticsPage() {
     <AppShell>
       <PageHeader title="Analytics" backHref="/menu" />
       {loading ? (
-        <p className="text-center text-gray-500 text-sm py-8">Loading analytics…</p>
+        <div className="space-y-4"><div className="grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}</div><Skeleton className="h-64 rounded-2xl" /></div>
       ) : !isLoggedIn ? (
         <p className="text-center text-gray-500 text-sm py-8">Sign in to view your analytics.</p>
       ) : (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useRouter, useParams } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -89,7 +90,7 @@ export default function QSLDetailPage() {
     return (
       <AppShell>
         <PageHeader title="QSL Card" backHref="/qsl" />
-        <p className="text-center text-gray-500 text-sm py-8">Loading…</p>
+        <div className="space-y-4"><Skeleton className="aspect-[3/2] w-full rounded-2xl" /><Skeleton className="h-24 rounded-2xl" /></div>
       </AppShell>
     );
   }

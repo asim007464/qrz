@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { haversineKm } from "@/lib/geocode";
-import { avatarForCallsign } from "@/lib/profileDefaults";
+import { avatarUrlsFor } from "@/lib/imageUrlsServer";
 
 export type MapOperator = {
   id: string;
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
   const { data, error } = await admin
     .from("profiles")
     .select(
-      "id, callsign, name, avatar_url, location, country, latitude, longitude, on_air, is_blocked, created_at, active_band, active_frequency, active_mode, cq_zone, itu_zone, grid, social_links, cards_received, profile_views, active_band, active_frequency, active_mode, cq_zone, itu_zone, grid, social_links, cards_received, profile_views"
+      "id, callsign, name, location, country, latitude, longitude, on_air, is_blocked, created_at, active_band, active_frequency, active_mode, cq_zone, itu_zone, grid, social_links, cards_received, profile_views"
     )
     .not("latitude", "is", null)
     .not("longitude", "is", null)
@@ -46,13 +46,15 @@ export async function GET(request: Request) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  let operators: MapOperator[] = (data || [])
-    .filter((row) => row.callsign && row.id !== excludeId)
+  const rows = (data || []).filter((row) => row.callsign && row.id !== excludeId);
+  const avatarOf = await avatarUrlsFor(admin, rows.map((r) => ({ id: r.id, callsign: r.callsign })));
+
+  let operators: MapOperator[] = rows
     .map((row) => ({
       id: row.id,
       callsign: row.callsign,
       name: row.name || row.callsign,
-      avatar: avatarForCallsign(row.callsign, row.avatar_url),
+      avatar: avatarOf(row.id, row.callsign),
       location: row.location || "",
       country: row.country || "",
       latitude: row.latitude as number,

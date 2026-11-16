@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { avatarUrlsFor, postImageUrlsFor } from "@/lib/imageUrlsServer";
 
 async function getAuthenticatedUser(request: Request) {
   const authHeader = request.headers.get("authorization");
@@ -27,18 +28,30 @@ export async function GET(request: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("feed_posts")
-    .select("id, content, image_url, created_at, user_id, profiles(id, name, callsign, avatar_url), feed_replies(count)")
+    .select("id, content, created_at, user_id, profiles(id, name, callsign), feed_replies(count)")
     .order("created_at", { ascending: false })
     .limit(limit);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const posts = (data || []).map((post) => {
+  const list = data || [];
+  const [avatarOf, imageOf] = await Promise.all([
+    avatarUrlsFor(
+      admin,
+      list.flatMap((p) => {
+        const pr = Array.isArray(p.profiles) ? p.profiles[0] : p.profiles;
+        return pr ? [{ id: pr.id as string, callsign: (pr.callsign as string) || "" }] : [];
+      })
+    ),
+    postImageUrlsFor(admin, list.map((p) => p.id)),
+  ]);
+
+  const posts = list.map((post) => {
     const profile = Array.isArray(post.profiles) ? post.profiles[0] : post.profiles;
     return {
       id: post.id,
       content: post.content,
-      image_url: post.image_url,
+      image_url: imageOf(post.id),
       created_at: post.created_at,
       reply_count: Array.isArray(post.feed_replies)
         ? Number((post.feed_replies[0] as { count?: number } | undefined)?.count ?? 0)
@@ -48,13 +61,15 @@ export async function GET(request: Request) {
             id: profile.id,
             name: profile.name,
             callsign: profile.callsign,
-            avatar_url: profile.avatar_url,
+            avatar_url: avatarOf(profile.id, profile.callsign || ""),
           }
         : null,
     };
   });
 
-  return NextResponse.json(posts);
+  return NextResponse.json(posts, {
+    headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60" },
+  });
 }
 
 export async function POST(request: Request) {

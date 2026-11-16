@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import { OperatorRowSkeleton } from "@/components/ui/Skeleton";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MessageSquare, ChevronRight } from "lucide-react";
@@ -183,7 +184,7 @@ export default function MessagesPage() {
   return (
     <AppShell>
       <PageHeader title="Messages" backHref="/" />
-      <Suspense fallback={<p className="text-sm text-gray-500 py-8 text-center">Loading messages…</p>}>
+      <Suspense fallback={<div className="qrz-card p-2 ">{Array.from({ length: 5 }).map((_, i) => <OperatorRowSkeleton key={i} />)}</div>}>
         <MessagesInbox />
       </Suspense>
     </AppShell>

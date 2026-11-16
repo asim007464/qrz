@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Skeleton, OperatorRowSkeleton } from "@/components/ui/Skeleton";
 import dynamic from "next/dynamic";
 import { Grid3x3, Moon, Radio, Search, Map as MapIcon } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -13,7 +14,7 @@ const OperatorsMap = dynamic(
   () => import("@/components/home/OperatorsMap").then((m) => m.OperatorsMap),
   {
     ssr: false,
-    loading: () => <div className="h-full min-h-[520px] rounded-2xl border border-slate-ui/60 bg-navy animate-pulse" />,
+    loading: () => <Skeleton className="h-[460px] sm:h-[560px] lg:h-[640px] rounded-2xl" />,
   }
 );
 
@@ -122,6 +123,7 @@ export default function LiveMapPage() {
                   {op.onAir && <span className="qrz-live-dot" />}
                 </button>
               ))}
+              {loading && Array.from({ length: 7 }).map((_, i) => <OperatorRowSkeleton key={i} />)}
               {!loading && visible.length === 0 && (
                 <p className="text-sm text-muted-text text-center py-10">No operators match.</p>
               )}

@@ -2,6 +2,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { publicAvatarUrl } from "@/lib/imageUrls";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -57,7 +58,7 @@ function pickPeer(
     id: peer.id,
     callsign: peer.callsign || "",
     name: peer.name || peer.callsign || "",
-    avatar: peer.avatar_url,
+    avatar: publicAvatarUrl(peer.id, peer.callsign || "", peer.avatar_url),
   };
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -107,7 +108,7 @@ export default function MakePostPage() {
     return (
       <AppShell>
         <PageHeader title={t("add_post.title")} backHref="/add" />
-        <p className="text-sm text-gray-500">Loading…</p>
+        <div className="space-y-3 w-full"><Skeleton className="h-32 rounded-2xl" /><Skeleton className="h-10 w-32 rounded-full" /></div>
       </AppShell>
     );
   }

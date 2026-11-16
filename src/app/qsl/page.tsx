@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Menu, Bell, Scan, Send, Inbox, Share2 } from "lucide-react";
@@ -152,7 +153,7 @@ export default function QSLWalletPage() {
 
       <div className="bg-white rounded-2xl card-shadow border border-gray-100 divide-y divide-gray-50">
         {loading ? (
-          <p className="p-6 text-center text-gray-500 text-sm">Loading QSL cards…</p>
+          <div className="p-3 space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)}</div>
         ) : items.length === 0 ? (
           <p className="p-6 text-center text-gray-500 text-sm">
             No QSL cards yet.{" "}

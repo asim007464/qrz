@@ -2,6 +2,15 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { publicAvatarUrl } from "@/lib/imageUrls";
+
+type Peek = { id: string; callsign: string | null; name: string | null; avatar_url: string | null };
+
+function slimPeek(p: Peek | Peek[] | null | undefined) {
+  const one = Array.isArray(p) ? p[0] : p;
+  if (!one) return one ?? null;
+  return { ...one, avatar_url: publicAvatarUrl(one.id, one.callsign || "", one.avatar_url) };
+}
 
 async function getAuthenticatedUser(request: Request) {
   const authHeader = request.headers.get("authorization");
@@ -33,7 +42,12 @@ export async function GET(request: Request) {
     .eq(col, user.id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json(data ?? []);
+  const rows = (data ?? []).map((row) => ({
+    ...row,
+    follower: slimPeek(row.follower as Peek | Peek[] | null),
+    following: slimPeek(row.following as Peek | Peek[] | null),
+  }));
+  return NextResponse.json(rows);
 }
 
 export async function POST(request: Request) {

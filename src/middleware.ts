@@ -4,10 +4,17 @@ import { getSafeRedirectPath } from "@/lib/authRedirect";
 import { isAuthPublicPath, isGuestAccessiblePath, isLockdownBypass } from "@/lib/authPaths";
 import { DEFAULT_LOCKDOWN, type LockdownSettings } from "@/lib/siteSettings";
 
+// Maintenance mode rarely changes; cache it briefly instead of querying on every page load.
+const LOCKDOWN_TTL_MS = 30_000;
+let lockdownCache: { value: boolean; at: number } | null = null;
+
 async function getLockdownEnabled(supabase: ReturnType<typeof createServerClient>): Promise<boolean> {
+  if (lockdownCache && Date.now() - lockdownCache.at < LOCKDOWN_TTL_MS) return lockdownCache.value;
   try {
     const { data } = await supabase.from("site_settings").select("value").eq("key", "lockdown").maybeSingle();
-    return Boolean((data?.value as LockdownSettings | undefined)?.enabled);
+    const value = Boolean((data?.value as LockdownSettings | undefined)?.enabled);
+    lockdownCache = { value, at: Date.now() };
+    return value;
   } catch {
     return DEFAULT_LOCKDOWN.enabled;
   }
@@ -44,6 +51,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname === "/maintenance") {
+    lockdownCache = null;
     const locked = await getLockdownEnabled(supabase);
     if (!locked) return NextResponse.redirect(new URL("/", request.url));
   }
@@ -64,6 +72,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|downloads/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|apk|ipa|webmanifest)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|downloads/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|apk|ipa|webmanifest)$).*)",
   ],
 };
