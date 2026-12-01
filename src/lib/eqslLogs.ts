@@ -33,7 +33,23 @@ export type EqslLog = {
 /** This site's key on eQSL.info's Linked Accounts page. */
 export const EQSL_SITE_KEY = "qrzinfo";
 
-export const EQSL_SITE = (process.env.EQSL_API_URL || "https://eqsl.vercel.app").replace(/\/+$/, "");
+/** eQSL address shown to visitors (links/buttons) — always the real domain, never the API host. */
+export const EQSL_PUBLIC_URL = (process.env.NEXT_PUBLIC_EQSL_URL || "https://www.eqsl.info").replace(/\/+$/, "");
+
+export const EQSL_SITE = (process.env.EQSL_API_URL || "https://www.eqsl.info").replace(/\/+$/, "");
+
+/**
+ * fetch() that follows redirects itself, so the Authorization header survives
+ * hops like eqsl.info → www.eqsl.info (browsers/Node drop it on cross-origin redirects).
+ */
+async function fetchKeepingAuth(url: string, init: RequestInit, hops = 3): Promise<Response> {
+  const res = await fetch(url, { ...init, redirect: "manual" });
+  const loc = res.headers.get("location");
+  if (hops > 0 && res.status >= 300 && res.status < 400 && loc) {
+    return fetchKeepingAuth(new URL(loc, url).toString(), init, hops - 1);
+  }
+  return res;
+}
 
 export async function fetchEqslLog(who: { userId?: string | null; email?: string | null; callsign?: string | null }, limit = 50): Promise<EqslLog> {
   const key = process.env.EQSL_SHARE_KEY;
@@ -45,7 +61,7 @@ export async function fetchEqslLog(who: { userId?: string | null; email?: string
   if (who.callsign && who.callsign.trim()) params.set("callsign", who.callsign.trim());
   if (!params.has("user_id") && !params.has("email") && !params.has("callsign")) return empty;
   try {
-    const res = await fetch(`${EQSL_SITE}/api/public/partner-logs?${params}`, {
+    const res = await fetchKeepingAuth(`${EQSL_SITE}/api/public/partner-logs?${params}`, {
       headers: { Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",

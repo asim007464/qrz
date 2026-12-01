@@ -108,6 +108,30 @@ function DownloadPageContent() {
             </div>
           </Card>
         </div>
+
+        {/* Log Smith — the Windows logger. QSOs logged in it show on every linked site. */}
+        <Card className="p-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 text-sm font-black text-white">
+              LS
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-ham-purple">Log Smith for Windows</h3>
+              <p className="mt-1 text-sm text-gray-600">
+                Desktop logger with DX cluster, propagation and map. Log a QSO once and it shows on QRZ.info, theDXflow,
+                QSO Dates and eQSL.info — every site you link in Log Smith → Linked Accounts.
+              </p>
+            </div>
+            <a
+              href={`${(process.env.NEXT_PUBLIC_EQSL_URL || "https://www.eqsl.info").replace(/\/+$/, "")}/logsmith`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-lg bg-[#0a58ea] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2f74f0]"
+            >
+              Download Log Smith
+            </a>
+          </div>
+        </Card>
       </div>
     </AppShell>
   );

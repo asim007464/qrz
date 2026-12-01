@@ -1,4 +1,4 @@
-import { EQSL_SITE, fetchEqslLog } from "@/lib/eqslLogs";
+import { EQSL_PUBLIC_URL, fetchEqslLog } from "@/lib/eqslLogs";
 
 /**
  * "Logs from eQSL.info" — the operator's QSOs logged on eQSL.info / Log Smith.
@@ -38,9 +38,14 @@ export async function EqslLogSection({
             {log.operator?.callsign} · {log.total.toLocaleString("en-US")} QSOs · {log.confirmed.toLocaleString("en-US")} confirmed
           </span>
         )}
-        <a href={`${EQSL_SITE}/dashboard/logbook`} target="_blank" rel="noreferrer" className="ml-auto text-xs font-semibold text-sky-300 hover:underline">
-          Open on eQSL.info →
-        </a>
+        <div className="ml-auto flex items-center gap-3">
+          <a href={`${EQSL_PUBLIC_URL}/logsmith`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-slate-300 hover:text-white hover:underline">
+            Download Log Smith
+          </a>
+          <a href={`${EQSL_PUBLIC_URL}/dashboard/logbook`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-sky-300 hover:underline">
+            Open on eQSL.info →
+          </a>
+        </div>
       </div>
       {log.error ? (
         <p className="px-4 py-6 text-center text-sm text-amber-300">Couldn&apos;t reach eQSL.info right now ({log.error}).</p>
@@ -52,7 +57,7 @@ export async function EqslLogSection({
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <a
-              href={`${EQSL_SITE}/dashboard/linked-accounts`}
+              href={`${EQSL_PUBLIC_URL}/dashboard/linked-accounts`}
               target="_blank"
               rel="noreferrer"
               className="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-400"
@@ -60,7 +65,7 @@ export async function EqslLogSection({
               Link on eQSL.info
             </a>
             <a
-              href={`${EQSL_SITE}/logsmith`}
+              href={`${EQSL_PUBLIC_URL}/logsmith`}
               target="_blank"
               rel="noreferrer"
               className="rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/10"
