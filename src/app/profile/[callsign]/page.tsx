@@ -12,6 +12,7 @@ import { ConnectButton } from "@/components/network/ConnectButton";
 import { MessageButton } from "@/components/messages/MessageButton";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { EqslLogSection } from "@/components/EqslLogSection";
 import type { UserProfile } from "@/types";
 
 type Props = {
@@ -112,12 +113,14 @@ export default async function ProfilePage({ params }: Props) {
   if (!user) notFound();
 
   let isOwnProfile = false;
+  let viewerEmail: string | null = null;
   try {
     const supabase = await createClient();
     const {
       data: { user: authUser },
     } = await supabase.auth.getUser();
     isOwnProfile = Boolean(authUser?.id && authUser.id === user.id);
+    if (isOwnProfile) viewerEmail = authUser?.email ?? null;
   } catch {
     isOwnProfile = false;
   }
@@ -200,6 +203,9 @@ export default async function ProfilePage({ params }: Props) {
           <h3 className="font-semibold text-ham-purple mb-3">Social Links</h3>
           <SocialLinkButtons size="sm" links={user.socialLinks} />
         </Card>
+
+        {/* QSOs this station logged on eQSL.info */}
+        <EqslLogSection userId={user.id} own={isOwnProfile} callsign={user.callsign} email={viewerEmail} title={`${user.callsign} logbook on eQSL.info`} limit={25} />
       </div>
     </AppShell>
   );

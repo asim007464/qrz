@@ -106,6 +106,11 @@
     letter-spacing: -0.01em;
   }
 
+  /* Headings: Every Word Capitalised (utility classes like `uppercase` still win). */
+  h1, h2, h3, h4, h5, h6 {
+    text-transform: capitalize;
+  }
+
   ::selection { background: rgba(10, 88, 234, 0.45); color: #fff; }
 
   img,
@@ -961,5 +966,253 @@ textarea.admin-site-text-input {
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     transform: none;
     max-width: none;
+  }
+}
+
+/* ---------- Operators map: DXPATH-style stations in QRZ.info colours ---------- */
+.qrz-station { background: transparent !important; border: 0 !important; }
+.qrz-station__inner {
+  display: inline-flex; align-items: center; gap: 6px;
+  transform: translate(-6px, -50%); white-space: nowrap; cursor: pointer;
+}
+.qrz-station__label {
+  border-radius: 6px; padding: 1px 7px;
+  background: rgba(5, 10, 26, 0.85); color: #edf2f8;
+  border: 1px solid rgba(79, 143, 247, 0.55);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-display);
+}
+.qrz-station__label.is-live { border-color: rgba(37, 192, 230, 0.85); color: #d6f6ff; }
+.qrz-station__inner.is-selected .qrz-station__label { background: #0a58ea; border-color: #7dd8f0; color: #fff; }
+.qrz-chip {
+  display: inline-block; transform: translate(-50%, -50%); white-space: nowrap;
+  border-radius: 999px; padding: 1px 8px;
+  background: rgba(5, 10, 26, 0.85); color: #7dd8f0;
+  border: 1px solid rgba(37, 192, 230, 0.45);
+  font-size: 10px; font-weight: 700; pointer-events: none;
+}
+.qrz-map-glass {
+  background: linear-gradient(160deg, rgba(23, 35, 60, 0.88), rgba(5, 10, 26, 0.9));
+  border: 1px solid rgba(79, 143, 247, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+}
+.qrz-tiles-satellite { filter: saturate(0.85) brightness(0.72) contrast(1.05) hue-rotate(-8deg); }
+.qrz-arc--flow { stroke-dasharray: 6 9; animation: qrz-arc-flow 2.6s linear infinite; }
+@keyframes qrz-arc-flow { to { stroke-dashoffset: -30; } }
+.qrz-map .leaflet-control-zoom a {
+  background: rgba(5, 10, 26, 0.88) !important; color: #edf2f8 !important;
+  border-color: rgba(44, 58, 87, 0.9) !important;
+}
+@media (prefers-reduced-motion: reduce) { .qrz-arc--flow { animation: none; } }
+
+
+
+/* ------------------------------------------------------------------ */
+/* QRZ.info map tools (DX Circle, DX Tools, beacons, repeaters, sats)   */
+/* Same features as the DXPATH map, in QRZ.info colours.               */
+/* ------------------------------------------------------------------ */
+.dx-glass {
+  background: linear-gradient(160deg, rgba(23, 35, 60, 0.95), rgba(5, 10, 26, 0.96));
+  border: 1px solid rgba(79, 143, 247, 0.32);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  color: #edf2f8;
+}
+.dx-glass-soft {
+  background: linear-gradient(160deg, rgba(23, 35, 60, 0.95), rgba(5, 10, 26, 0.96));
+  border: 1px solid rgba(79, 143, 247, 0.24);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.dx-pill-active {
+  background: linear-gradient(180deg, #2f74f0, #0a58ea);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(79, 143, 247, 0.6), 0 6px 18px rgba(10, 88, 234, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.dx-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(79, 143, 247, 0.18);
+  color: #c7d2e4;
+  transition: background-color 0.15s, color 0.15s;
+}
+.dx-pill:hover { background: rgba(37, 192, 230, 0.12); color: #fff; }
+.qrz-map .dx-glass select,
+.qrz-map .dx-glass input { color-scheme: dark; }
+.vhf-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.vhf-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(79, 143, 247, 0.28);
+  border-radius: 999px;
+}
+
+/* Maidenhead grid labels */
+.dx-grid-label {
+  background: transparent !important;
+  border: 0 !important;
+  pointer-events: none;
+}
+.dx-grid-label span {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  color: rgba(201, 238, 248, 0.75);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.vhf-picking,
+.vhf-picking .leaflet-interactive {
+  cursor: crosshair !important;
+}
+/* HF beacons */
+.hf-bcn-wrap,
+.vhf-bcn-wrap,
+.vhf-cluster-wrap {
+  background: transparent !important;
+  border: 0 !important;
+}
+.hf-bcn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transform: translate(-11px, -50%);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hf-bcn-dot {
+  position: relative;
+  display: inline-flex;
+  height: 22px;
+  width: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--c);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.hf-bcn.is-on .hf-bcn-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 2px solid var(--c);
+  animation: hf-pulse 1.6s ease-out infinite;
+}
+.hf-bcn-label {
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fff;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.hf-bcn.is-on .hf-bcn-label {
+  background: var(--c);
+}
+/* VHF/UHF beacons */
+.vhf-bcn {
+  display: block;
+  height: 14px;
+  width: 14px;
+  margin: 1px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  background: var(--c);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.vhf-bcn.is-stale {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.vhf-bcn.is-focus {
+  outline: 3px solid #facc15;
+  outline-offset: 1px;
+}
+.vhf-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(10, 88, 234, 0.88);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* Repeaters (openrepeater.org) */
+.rpt-pin-wrap,
+.sat-wrap {
+  background: transparent !important;
+  border: 0 !important;
+}
+.rpt-pin {
+  display: flex;
+  height: 18px;
+  width: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px 999px 999px 3px;
+  background: var(--c);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rpt-pin.is-off {
+  opacity: 0.5;
+}
+.rpt-cluster {
+  background: rgba(22, 163, 74, 0.88) !important;
+}
+/* Satellites */
+.sat-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transform: translate(-11px, -50%);
+  white-space: nowrap;
+  color: var(--c);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+  cursor: pointer;
+}
+.sat-label {
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fff;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+}
+.sat-icon.is-selected .sat-label {
+  background: var(--c);
+  color: #0f172a;
+}
+/* Lighter glass for bars, rails and chips */
+/* Active pill (nav tabs, rail buttons, chat tabs) */
+/* Map in motion: skip the expensive backdrop blur (see MotionFlag in PropagationMap) */
+/* Glass surfaces */
+@keyframes hf-pulse {
+  from {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
   }
 }

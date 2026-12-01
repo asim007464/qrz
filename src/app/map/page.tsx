@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Skeleton, OperatorRowSkeleton } from "@/components/ui/Skeleton";
 import dynamic from "next/dynamic";
-import { Grid3x3, Moon, Radio, Search, Map as MapIcon } from "lucide-react";
+import { Globe2, Grid3x3, Moon, Radio, Search, Map as MapIcon } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Avatar } from "@/components/home/HomeSections";
 import type { MapOperator } from "@/app/api/operators/route";
@@ -14,7 +14,7 @@ const OperatorsMap = dynamic(
   () => import("@/components/home/OperatorsMap").then((m) => m.OperatorsMap),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[460px] sm:h-[560px] lg:h-[640px] rounded-2xl" />,
+    loading: () => <Skeleton className="h-[560px] sm:h-[640px] lg:h-[720px] rounded-2xl" />,
   }
 );
 
@@ -25,7 +25,7 @@ export default function LiveMapPage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const [mapStyle, setMapStyle] = useState<MapStyle>("night");
+  const [mapStyle, setMapStyle] = useState<MapStyle>("satellite");
   const [showGrid, setShowGrid] = useState(false);
   const [focus, setFocus] = useState<{ lat: number; lng: number } | null>(null);
 
@@ -64,7 +64,7 @@ export default function LiveMapPage() {
             </span>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-light-text mt-3">Live map</h1>
             <p className="text-sm text-muted-text mt-1">
-              Every operator reporting a location, on real satellite imagery.
+              Every operator reporting a location — with DX Circle, FT8, beacons, repeaters, satellites, beam heading and radar.
             </p>
           </div>
           <dl className="flex gap-8">
@@ -82,7 +82,7 @@ export default function LiveMapPage() {
         </div>
 
         <div className="grid lg:grid-cols-[320px_1fr] gap-4">
-          <aside className="qrz-card p-4 flex flex-col lg:h-[640px] order-2 lg:order-1">
+          <aside className="qrz-card p-4 flex flex-col lg:h-[720px] order-2 lg:order-1">
             <div className="relative">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
@@ -137,9 +137,20 @@ export default function LiveMapPage() {
               showGrid={showGrid}
               focus={focus}
               scrollWheelZoom
-              className="h-[460px] sm:h-[560px] lg:h-[640px]"
+              dxTools
+              className="h-[560px] sm:h-[640px] lg:h-[720px]"
             />
             <div className="absolute top-3 left-3 z-[500] flex gap-1 p-1 rounded-full bg-midnight/85 border border-slate-ui/70 backdrop-blur">
+              <button
+                type="button"
+                onClick={() => setMapStyle("satellite")}
+                className={cn(
+                  "h-8 px-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5",
+                  mapStyle === "satellite" ? "bg-primary text-white" : "text-muted-text hover:text-white"
+                )}
+              >
+                <Globe2 className="w-3.5 h-3.5" /> Satellite
+              </button>
               <button
                 type="button"
                 onClick={() => setMapStyle("night")}

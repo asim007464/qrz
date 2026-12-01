@@ -52,23 +52,47 @@ export function MaidenheadGridLayer({ showLabels = true }: { showLabels?: boolea
   const north = bounds.getNorth() + pad;
   const east = bounds.getEast() + pad;
 
+  // Repeat the grid on every copy of the world that is on screen.
+  const offsets = useMemo(() => {
+    const out: number[] = [];
+    for (let k = Math.floor((west + 180) / 360); k <= Math.floor((east + 180) / 360); k++) out.push(k * 360);
+    return out;
+  }, [west, east]);
+
   const fields = useMemo(
-    () => fieldsInBounds(south, west, north, east),
-    [south, west, north, east],
+    () =>
+      offsets.flatMap((off) =>
+        fieldsInBounds(south, Math.max(-180, west - off), north, Math.min(180, east - off)).map((f) => ({
+          ...f,
+          west: f.west + off,
+          east: f.east + off,
+          key: `${f.code}@${off}`,
+        })),
+      ),
+    [south, west, north, east, offsets],
   );
 
   const squares = useMemo(() => {
-    if (zoom < 5) return [] as MaidenheadSquare[];
-    return squaresInBounds(south, west, north, east).slice(0, 400);
-  }, [south, west, north, east, zoom]);
+    if (zoom < 5) return [] as (MaidenheadSquare & { key: string })[];
+    return offsets
+      .flatMap((off) =>
+        squaresInBounds(south, Math.max(-180, west - off), north, Math.min(180, east - off)).map((sq) => ({
+          ...sq,
+          west: sq.west + off,
+          east: sq.east + off,
+          key: `${sq.code}@${off}`,
+        })),
+      )
+      .slice(0, 400);
+  }, [south, west, north, east, zoom, offsets]);
 
   return (
     <Pane name="maidenhead-grid" style={{ zIndex: 350 }}>
       {fields.map((f) => (
-        <FieldCell key={f.code} field={f} showLabel={showLabels && zoom < 7} />
+        <FieldCell key={f.key} field={f} showLabel={showLabels && zoom < 7} />
       ))}
       {squares.map((sq) => (
-        <SquareCell key={sq.code} square={sq} showLabel={showLabels && zoom >= 5 && zoom < 10} />
+        <SquareCell key={sq.key} square={sq} showLabel={showLabels && zoom >= 5 && zoom < 10} />
       ))}
     </Pane>
   );
