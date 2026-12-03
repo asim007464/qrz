@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Skeleton, OperatorRowSkeleton } from "@/components/ui/Skeleton";
 import dynamic from "next/dynamic";
-import { Globe2, Grid3x3, Moon, Radio, Search, Map as MapIcon } from "lucide-react";
+import { ExternalLink, Globe2, Grid3x3, Moon, Navigation, Radio, Search, Map as MapIcon } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Avatar } from "@/components/home/HomeSections";
 import type { MapOperator } from "@/app/api/operators/route";
 import type { MapStyle } from "@/components/home/OperatorsMap";
 import { cn } from "@/lib/utils";
+import { EaprsMap, EAPRS_URL } from "@/components/map/EaprsMap";
 
 const OperatorsMap = dynamic(
   () => import("@/components/home/OperatorsMap").then((m) => m.OperatorsMap),
@@ -19,6 +20,7 @@ const OperatorsMap = dynamic(
 );
 
 type Filter = "all" | "live";
+type View = "qrz" | "aprs";
 
 export default function LiveMapPage() {
   const [operators, setOperators] = useState<MapOperator[]>([]);
@@ -28,6 +30,19 @@ export default function LiveMapPage() {
   const [mapStyle, setMapStyle] = useState<MapStyle>("satellite");
   const [showGrid, setShowGrid] = useState(false);
   const [focus, setFocus] = useState<{ lat: number; lng: number } | null>(null);
+  const [view, setView] = useState<View>("qrz");
+
+  // ?view=aprs opens straight on the APRS map; keep the URL in step when switching.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("view") === "aprs") setView("aprs");
+  }, []);
+  const switchView = (v: View) => {
+    setView(v);
+    const url = new URL(window.location.href);
+    if (v === "aprs") url.searchParams.set("view", "aprs");
+    else url.searchParams.delete("view");
+    window.history.replaceState(null, "", url.toString());
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -62,12 +77,56 @@ export default function LiveMapPage() {
               <span className="qrz-live-dot" />
               Live
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-light-text mt-3">Live map</h1>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-light-text mt-3">
+              {view === "aprs" ? "APRS map" : "Live map"}
+            </h1>
             <p className="text-sm text-muted-text mt-1">
-              Every operator reporting a location — with DX Circle, FT8, beacons, repeaters, satellites, beam heading and radar.
+              {view === "aprs"
+                ? "Live APRS stations, positions, weather and messages worldwide, from eAPRS.org."
+                : "Every operator reporting a location — with DX Circle, FT8, beacons, repeaters, satellites, beam heading and radar."}
             </p>
           </div>
-          <dl className="flex gap-8">
+
+          {/* Map switch: QRZ.info operators ⇄ eAPRS */}
+          <div className="flex w-full gap-1 rounded-full border border-slate-ui/70 bg-midnight/70 p-1 sm:w-auto" role="tablist" aria-label="Choose map">
+            {(
+              [
+                ["qrz", "QRZ map", Globe2],
+                ["aprs", "APRS map", Navigation],
+              ] as const
+            ).map(([v, label, Icon]) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={view === v}
+                onClick={() => switchView(v)}
+                className={cn(
+                  "inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors sm:flex-none",
+                  view === v ? "bg-primary text-white shadow-lg shadow-primary/30" : "text-muted-text hover:text-white"
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {view === "aprs" ? (
+          <>
+            <EaprsMap className="h-[560px] sm:h-[640px] lg:h-[720px] shadow-2xl shadow-black/40" />
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-text mt-4">
+              <Navigation className="w-3.5 h-3.5" />
+              Map and data by eAPRS.org. Click a station for its details.
+              <a href={EAPRS_URL} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-cyan hover:underline">
+                Open eAPRS.org <ExternalLink className="w-3 h-3" />
+              </a>
+            </p>
+          </>
+        ) : (
+        <>
+        <dl className="flex gap-8 mb-6">
             {[
               { k: "Operators", v: operators.length },
               { k: "Countries", v: countries },
@@ -79,7 +138,6 @@ export default function LiveMapPage() {
               </div>
             ))}
           </dl>
-        </div>
 
         <div className="grid lg:grid-cols-[320px_1fr] gap-4">
           <aside className="qrz-card p-4 flex flex-col lg:h-[720px] order-2 lg:order-1">
@@ -190,6 +248,8 @@ export default function LiveMapPage() {
           <Radio className="w-3.5 h-3.5" />
           Set your location in your profile to appear on the map. Turn on “Go Live” to glow cyan.
         </p>
+        </>
+        )}
       </div>
     </AppShell>
   );

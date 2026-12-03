@@ -2,6 +2,8 @@
 export const GUEST_ACCESSIBLE_PATHS = [
   "/",
   "/map",
+  "/cluster",
+  "/aprs",
   "/gram",
   "/download",
   "/download/android-apk",

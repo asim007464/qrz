@@ -25,12 +25,14 @@ import {
   Wallet,
   BarChart3,
   Download,
+  Globe,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import { avatarForCallsign } from "@/lib/profileDefaults";
+import { LOGSMITH_URL, LogSmithBadge, LogSmithLogo } from "@/components/LogSmithLogo";
 
 const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/auth"];
 
@@ -48,8 +50,44 @@ const primaryLinks = [
   { href: "/search", label: "Operators" },
   { href: "/qsl", label: "QSL" },
   { href: "/repeaters", label: "Repeaters" },
+  { href: "/cluster", label: "Cluster" },
+  { href: "/aprs", label: "APRS" },
   { href: "/map", label: "Map" },
 ];
+
+
+/** Header download icons: install this website as an app, and Log Smith for Windows. */
+function DownloadIcons({ labels = false }: { labels?: boolean }) {
+  const base =
+    "group relative inline-flex items-center gap-1.5 rounded-full text-gray-600 hover:text-white hover:bg-white/5 transition-colors";
+  return (
+    <>
+      <Link
+        href="/download"
+        className={cn(base, labels ? "h-9 px-3 text-sm font-medium" : "h-9 w-9 justify-center xl:w-auto xl:px-2.5")}
+        aria-label="Download the QRZ.info website app"
+        title="Download the website (install QRZ.info as an app)"
+      >
+        <Globe className="h-[18px] w-[18px]" />
+        <span className={cn(labels ? "" : "hidden xl:inline", "text-xs font-semibold")}>Website</span>
+      </Link>
+      <a
+        href={LOGSMITH_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(base, labels ? "h-9 px-3 text-sm font-medium" : "h-9 w-9 justify-center xl:w-auto xl:px-2.5")}
+        aria-label="Download Log Smith for Windows"
+        title="Download Log Smith (Windows logger)"
+      >
+        <span className="relative flex">
+          <LogSmithBadge size={18} />
+          <Download className="absolute -bottom-1 -right-1 h-2.5 w-2.5 rounded-full bg-midnight p-px text-cyan" />
+        </span>
+        <span className={cn(labels ? "" : "hidden xl:inline", "text-xs font-semibold")}>LogSmith</span>
+      </a>
+    </>
+  );
+}
 
 /** White pill logo, cropped from the square brand PNG. */
 export function NavLogo({ className }: { className?: string }) {
@@ -165,7 +203,7 @@ function UserMenu() {
     return (
       <Link
         href="/login"
-        className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-white px-3 h-9 rounded-full hover:bg-white/5"
+        className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-gray-700 hover:text-white px-3 h-9 rounded-full hover:bg-white/5"
       >
         <LogIn className="w-4 h-4" />
         Sign in
@@ -261,13 +299,13 @@ export function TopNav() {
           <NavLogo />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1 ml-4">
+        <nav className="hidden lg:flex items-center gap-0.5 ml-2 xl:ml-4">
           {primaryLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               className={cn(
-                "px-3 h-9 inline-flex items-center rounded-full text-sm font-medium transition-colors",
+                "px-2.5 xl:px-3 h-9 inline-flex items-center rounded-full text-sm font-medium transition-colors whitespace-nowrap",
                 isActive(pathname, l.href)
                   ? "text-white bg-white/[0.06]"
                   : "text-muted-text hover:text-white"
@@ -278,7 +316,10 @@ export function TopNav() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+          <div className="hidden sm:flex items-center gap-0.5 border-r border-slate-ui/50 pr-1.5 mr-0.5">
+            <DownloadIcons />
+          </div>
           <Link
             href="/search"
             className="w-9 h-9 inline-flex items-center justify-center rounded-full text-gray-600 hover:text-white hover:bg-white/5"
@@ -329,6 +370,9 @@ export function TopNav() {
                 {l.label}
               </Link>
             ))}
+            <div className="col-span-2 flex flex-wrap gap-1 border-t border-slate-ui/40 pt-2 sm:hidden">
+              <DownloadIcons labels />
+            </div>
             <div className="col-span-2 pt-2 sm:hidden">
               <GoLiveButton compact />
             </div>
@@ -415,6 +459,8 @@ export function SiteFooter() {
         { href: "/gram", label: "CQ Gram" },
         { href: "/search", label: "Operators" },
         { href: "/map", label: "Live map" },
+        { href: "/cluster", label: "DX Cluster" },
+        { href: "/aprs", label: "APRS map" },
       ],
     },
     {
@@ -429,7 +475,7 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-16 border-t border-slate-ui/40 bg-navy/40 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
         <div className="col-span-2 lg:col-span-1">
           <NavLogo />
           <p className="text-sm text-muted-text mt-4 max-w-xs leading-relaxed">
@@ -454,6 +500,30 @@ export function SiteFooter() {
             </ul>
           </div>
         ))}
+        {/* Downloads: Log Smith (Windows) + this website as an app */}
+        <div>
+          <p className="text-xs font-semibold tracking-[0.14em] uppercase text-muted-text">Download</p>
+          <a
+            href={LOGSMITH_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 block rounded-2xl border border-slate-ui/60 bg-midnight/60 p-3 transition-colors hover:border-primary/60"
+            aria-label="Download Log Smith for Windows"
+          >
+            <LogSmithLogo size={36} />
+            <span className="mt-3 flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-white">
+              <Download className="h-3.5 w-3.5" />
+              Download LogSmith
+            </span>
+          </a>
+          <Link
+            href="/download"
+            className="mt-2 flex items-center justify-center gap-1.5 rounded-full border border-slate-ui/70 px-3 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-primary/60 hover:text-white"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            Website app
+          </Link>
+        </div>
       </div>
       <div className="border-t border-slate-ui/40">
         <p className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-muted-text text-center">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Radio, CreditCard, ExternalLink, PenSquare } from "lucide-react";
+import { Activity, ChevronRight, Radio, CreditCard, ExternalLink, PenSquare } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
@@ -37,6 +37,25 @@ export default function AddPage() {
       <PageHeader title="Add" backHref="/" />
 
       <p className="text-sm text-gray-600 mb-4">What would you like to do?</p>
+
+      {/* Live DX Cluster — opens the Cluster page */}
+      <Link href="/cluster" className="mb-3 block">
+        <Card className="relative flex items-center gap-4 overflow-hidden border-primary/50 bg-gradient-to-r from-primary/20 via-primary/5 to-transparent transition-colors hover:border-cyan/60">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-cyan">
+            <Activity className="h-7 w-7 text-white" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="flex items-center gap-2 font-semibold text-ham-purple">
+              See the DX Cluster
+              <span className="inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-400">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-400" /> LIVE
+              </span>
+            </h3>
+            <p className="mt-0.5 text-sm text-gray-500">Live DX spots from theDXflow cluster, by band and mode.</p>
+          </div>
+          <ChevronRight className="h-5 w-5 shrink-0 text-gray-400" />
+        </Card>
+      </Link>
 
       <div className="space-y-3">
         {options.map((opt) => (
