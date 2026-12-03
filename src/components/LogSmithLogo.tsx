@@ -1,13 +1,16 @@
 /* eslint-disable @next/next/no-img-element */
 import { cn } from "@/lib/utils";
 
-/** Public folder with the Windows installers (GitHub release of asim007464/downloads). */
+/** Installers are served by this website from public/downloads. */
+/** Log Smith is hosted on eQSL (its home site). */
+const LOGSMITH_HOST = "https://www.eqsl.info/downloads";
+
 export const DOWNLOADS_BASE = (
-  process.env.NEXT_PUBLIC_DOWNLOADS_BASE || "https://github.com/asim007464/downloads/releases/latest/download"
+  process.env.NEXT_PUBLIC_DOWNLOADS_BASE || "/downloads"
 ).replace(/\/+$/, "");
 
 /** Direct download of the Log Smith installer. */
-export const LOGSMITH_URL = `${DOWNLOADS_BASE}/LogSmith-Setup.exe`;
+export const LOGSMITH_URL = `${LOGSMITH_HOST}/LogSmith-Setup.exe`;
 /** Direct download of this website's desktop app. */
 export const SITE_APP_URL = `${DOWNLOADS_BASE}/QRZinfo-Setup.exe`;
 
