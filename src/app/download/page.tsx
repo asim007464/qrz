@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { AppIcon } from "@/components/AppIcon";
+import { Download, MonitorDown } from "lucide-react";
+import { LOGSMITH_URL, LogSmithLogo, SITE_APP_URL } from "@/components/LogSmithLogo";
 import { useSiteCopy } from "@/hooks/useSiteCopy";
 
 function startDownload(href: string, filename: string) {
@@ -109,29 +111,48 @@ function DownloadPageContent() {
           </Card>
         </div>
 
-        {/* Log Smith — the Windows logger. QSOs logged in it show on every linked site. */}
-        <Card className="p-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 text-sm font-black text-white">
-              LS
-            </span>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-semibold uppercase tracking-widest text-ham-purple">Log Smith for Windows</h3>
-              <p className="mt-1 text-sm text-gray-600">
-                Desktop logger with DX cluster, propagation and map. Log a QSO once and it shows on QRZ.info, theDXflow,
-                QSO Dates and eQSL.info — every site you link in Log Smith → Linked Accounts.
-              </p>
+        {/* Windows desktop apps — download straight away */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card className="flex flex-col p-4">
+            <div className="flex items-center gap-3">
+              <AppIcon size={44} />
+              <div>
+                <h3 className="text-sm font-semibold uppercase tracking-widest text-ham-purple">QRZ.info for Windows</h3>
+                <p className="text-xs text-gray-500">Desktop app · Windows 10 / 11</p>
+              </div>
             </div>
+            <p className="mt-3 flex-1 text-sm text-gray-600">
+              QRZ.info in its own window with a desktop icon and Start-menu entry. Always up to date, stays signed in.
+            </p>
             <a
-              href={`${(process.env.NEXT_PUBLIC_EQSL_URL || "https://www.eqsl.info").replace(/\/+$/, "")}/logsmith`}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-lg bg-[#0a58ea] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2f74f0]"
+              href={SITE_APP_URL}
+              download
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0a58ea] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2f74f0]"
             >
-              Download Log Smith
+              <MonitorDown className="h-4 w-4" /> Download for Windows
             </a>
-          </div>
-        </Card>
+          </Card>
+          <Card className="flex flex-col p-4">
+            <div className="flex items-center gap-3">
+              <LogSmithLogo height={20} />
+              <p className="text-xs text-gray-500">Logger · Windows 10 / 11</p>
+            </div>
+            <p className="mt-3 flex-1 text-sm text-gray-600">
+              Desktop logger with DX cluster, propagation and map. Log a QSO once and it shows on QRZ.info, theDXflow,
+              QSO Dates and eQSL.info — every site you link in Log Smith → Linked Accounts.
+            </p>
+            <a
+              href={LOGSMITH_URL}
+              download
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0a58ea] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2f74f0]"
+            >
+              <Download className="h-4 w-4" /> Download LogSmith
+            </a>
+          </Card>
+        </div>
+        <p className="text-center text-xs text-gray-500">
+          Windows may show &quot;Windows protected your PC&quot; the first time — click <b>More info → Run anyway</b>.
+        </p>
       </div>
     </AppShell>
   );

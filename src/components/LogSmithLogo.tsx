@@ -1,33 +1,24 @@
+/* eslint-disable @next/next/no-img-element */
 import { cn } from "@/lib/utils";
 
-/** eQSL.info's Log Smith page (Windows logger download). */
-export const LOGSMITH_URL = `${(process.env.NEXT_PUBLIC_EQSL_URL || "https://www.eqsl.info").replace(/\/+$/, "")}/logsmith`;
+/** Public folder with the Windows installers (GitHub release of asim007464/downloads). */
+export const DOWNLOADS_BASE = (
+  process.env.NEXT_PUBLIC_DOWNLOADS_BASE || "https://github.com/asim007464/downloads/releases/latest/download"
+).replace(/\/+$/, "");
 
-/** The Log Smith "LS" badge — same mark as on eQSL.info. */
-export function LogSmithBadge({ size = 18, className }: { size?: number; className?: string }) {
+/** Direct download of the Log Smith installer. */
+export const LOGSMITH_URL = `${DOWNLOADS_BASE}/LogSmith-Setup.exe`;
+/** Direct download of this website's desktop app. */
+export const SITE_APP_URL = `${DOWNLOADS_BASE}/QRZinfo-Setup.exe`;
+
+/** The LOG SMITH logo on a white chip (the blue logo needs a light background). */
+export function LogSmithLogo({ height = 18, className }: { height?: number; className?: string }) {
   return (
     <span
-      aria-hidden
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[28%] bg-gradient-to-br from-sky-400 to-blue-700 font-black leading-none text-white shadow shadow-sky-900/50",
-        className
-      )}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.45) }}
+      className={cn("inline-flex shrink-0 items-center rounded-md bg-white", className)}
+      style={{ padding: `${Math.max(2, Math.round(height * 0.22))}px ${Math.max(4, Math.round(height * 0.4))}px` }}
     >
-      LS
-    </span>
-  );
-}
-
-/** Badge + "LOG SMITH" wordmark. */
-export function LogSmithLogo({ size = 36, className }: { size?: number; className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogSmithBadge size={size} />
-      <span className="flex flex-col leading-tight">
-        <span className="font-display text-base font-bold tracking-wide text-light-text">LOG SMITH</span>
-        <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-text">Logger for Windows</span>
-      </span>
+      <img src="/logsmith-logo.png" alt="LOG SMITH" style={{ height, width: "auto" }} className="block" />
     </span>
   );
 }

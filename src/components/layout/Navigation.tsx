@@ -25,14 +25,14 @@ import {
   Wallet,
   BarChart3,
   Download,
-  Globe,
+  MonitorDown,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import { avatarForCallsign } from "@/lib/profileDefaults";
-import { LOGSMITH_URL, LogSmithBadge, LogSmithLogo } from "@/components/LogSmithLogo";
+import { LOGSMITH_URL, LogSmithLogo, SITE_APP_URL } from "@/components/LogSmithLogo";
 
 const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/auth"];
 
@@ -56,34 +56,31 @@ const primaryLinks = [
 ];
 
 
-/** Header download icons: install this website as an app, and Log Smith for Windows. */
+/** Header download icons: this website's Windows app, and Log Smith (both download straight away). */
 function DownloadIcons({ labels = false }: { labels?: boolean }) {
   const base =
     "group relative inline-flex items-center gap-1.5 rounded-full text-gray-600 hover:text-white hover:bg-white/5 transition-colors";
   return (
     <>
-      <Link
-        href="/download"
+      <a
+        href={SITE_APP_URL}
+        download
         className={cn(base, labels ? "h-9 px-3 text-sm font-medium" : "h-9 w-9 justify-center xl:w-auto xl:px-2.5")}
-        aria-label="Download the QRZ.info website app"
-        title="Download the website (install QRZ.info as an app)"
+        aria-label="Download the QRZ.info desktop app for Windows"
+        title="Download the QRZ.info desktop app (Windows)"
       >
-        <Globe className="h-[18px] w-[18px]" />
+        <MonitorDown className="h-[18px] w-[18px]" />
         <span className={cn(labels ? "" : "hidden xl:inline", "text-xs font-semibold")}>Website</span>
-      </Link>
+      </a>
       <a
         href={LOGSMITH_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(base, labels ? "h-9 px-3 text-sm font-medium" : "h-9 w-9 justify-center xl:w-auto xl:px-2.5")}
+        download
+        className={cn(base, labels ? "h-9 px-2.5 text-sm font-medium" : "h-9 px-1.5")}
         aria-label="Download Log Smith for Windows"
         title="Download Log Smith (Windows logger)"
       >
-        <span className="relative flex">
-          <LogSmithBadge size={18} />
-          <Download className="absolute -bottom-1 -right-1 h-2.5 w-2.5 rounded-full bg-midnight p-px text-cyan" />
-        </span>
-        <span className={cn(labels ? "" : "hidden xl:inline", "text-xs font-semibold")}>LogSmith</span>
+        <LogSmithLogo height={labels ? 14 : 12} />
+        <Download className="h-3.5 w-3.5 text-cyan" />
       </a>
     </>
   );
@@ -500,29 +497,32 @@ export function SiteFooter() {
             </ul>
           </div>
         ))}
-        {/* Downloads: Log Smith (Windows) + this website as an app */}
+        {/* Downloads: Log Smith + this website's desktop app (Windows installers) */}
         <div>
           <p className="text-xs font-semibold tracking-[0.14em] uppercase text-muted-text">Download</p>
           <a
             href={LOGSMITH_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            download
             className="mt-4 block rounded-2xl border border-slate-ui/60 bg-midnight/60 p-3 transition-colors hover:border-primary/60"
             aria-label="Download Log Smith for Windows"
           >
-            <LogSmithLogo size={36} />
-            <span className="mt-3 flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-white">
+            <LogSmithLogo height={22} className="w-full justify-center py-2" />
+            <span className="mt-1.5 block text-center text-[10px] font-medium uppercase tracking-[0.16em] text-muted-text">
+              Logger for Windows
+            </span>
+            <span className="mt-2.5 flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-white">
               <Download className="h-3.5 w-3.5" />
               Download LogSmith
             </span>
           </a>
-          <Link
-            href="/download"
+          <a
+            href={SITE_APP_URL}
+            download
             className="mt-2 flex items-center justify-center gap-1.5 rounded-full border border-slate-ui/70 px-3 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-primary/60 hover:text-white"
           >
-            <Globe className="h-3.5 w-3.5" />
-            Website app
-          </Link>
+            <MonitorDown className="h-3.5 w-3.5" />
+            QRZ.info for Windows
+          </a>
         </div>
       </div>
       <div className="border-t border-slate-ui/40">
